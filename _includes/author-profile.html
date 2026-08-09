@@ -1,0 +1,24 @@
+{% comment %}Sidebar profile card, driven by `author:` in _config.yml.{% endcomment %}
+{% assign a = site.author %}
+
+<div itemscope itemtype="https://schema.org/Person">
+  <div class="author__avatar">
+    <img src="{{ a.avatar | prepend: '/images/' }}" alt="{{ a.name }}">
+  </div>
+
+  <div class="author__content">
+    <h3 class="author__name" itemprop="name">{{ a.name }}</h3>
+    {% if a.bio %}<p class="author__bio">{{ a.bio }}</p>{% endif %}
+  </div>
+
+  <div class="author__urls-wrapper">
+    <ul class="author__urls social-icons">
+      {% if a.location %}<li><i class="fa-solid fa-location-dot icon-pad-right" aria-hidden="true"></i>{{ a.location }}</li>{% endif %}
+      {% if a.email %}<li><a href="mailto:{{ a.email }}"><i class="fas fa-fw fa-envelope icon-pad-right" aria-hidden="true"></i>Email</a></li>{% endif %}
+      {% if a.googlescholar %}<li><a href="{{ a.googlescholar }}"><i class="ai ai-google-scholar icon-pad-right"></i>Google Scholar</a></li>{% endif %}
+      {% if a.github %}<li><a href="https://github.com/{{ a.github }}"><i class="fab fa-fw fa-github icon-pad-right" aria-hidden="true"></i>GitHub</a></li>{% endif %}
+      {% if a.linkedin %}<li><a href="https://www.linkedin.com/in/{{ a.linkedin }}"><i class="fab fa-fw fa-linkedin icon-pad-right" aria-hidden="true"></i>LinkedIn</a></li>{% endif %}
+      {% if a.kaggle %}<li><a href="https://kaggle.com/{{ a.kaggle }}"><i class="fab fa-fw fa-kaggle icon-pad-right" aria-hidden="true"></i>Kaggle</a></li>{% endif %}
+    </ul>
+  </div>
+</div>
