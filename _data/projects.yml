@@ -19,8 +19,8 @@
   desc: >
     FlashAttention-2 and 3, FlashInfer, cuDNN, Triton and PyTorch SDPA timed for prefill and decode on six GPUs.
     With ties removed, the prefill winner changes between GPUs about 4 times in 10 and the decode winner about
-    once in 10. The worst 5% of reused prefill choices run 1.6× slower or more, and the winners line up closely
-    with which GPUs each library ships native code for.
+    once in 10. The worst 5% of reused prefill choices run 1.6× slower or more, and many of the fastest prefill
+    calls are short enough that the CPU's launch overhead is a large part of their time.
   tags: [GPU Kernels, LLM Inference, Benchmarking, PyTorch]
 
 - featured: true

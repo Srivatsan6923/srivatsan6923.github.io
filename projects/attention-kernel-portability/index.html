@@ -250,15 +250,15 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
           <p>Attention's share of time to first token. The slower one was the clear winner on an A100.</p>
         </div>
         <div class="stake">
-          <span class="lbl">Decode · 16K context, batch 1</span>
-          <div class="row"><span>FA-2 KV cache</span><i style="width:12%;background:var(--b-fa2)"></i><span>3.3 ms</span></div>
-          <div class="row"><span>FlashInfer</span><i style="width:100%;background:var(--b-fi)"></i><span>27.5 ms</span></div>
+          <span class="lbl">Decode · 2K context, batch 1, CUDA Graphs</span>
+          <div class="row"><span>FA-2 KV cache</span><i style="width:13%;background:var(--b-fa2)"></i><span>0.43 ms</span></div>
+          <div class="row"><span>FlashInfer</span><i style="width:100%;background:var(--b-fi)"></i><span>3.3 ms</span></div>
           <p>Attention time per generated token. FlashInfer is the fastest decode backend on about half the shapes on this GPU, but not on this one.</p>
         </div>
       </div>
       <p>To see how often gaps like these appear, I ran the same grid of shapes on six GPUs.</p>
       <div class="gpus" id="gpus"></div>
-      <p>Prefill covers 256 to 8,192 tokens; decode adds one token to a KV cache of 512 to 16,384. Around those I varied batch, head layout (full multi-head and grouped-query), head dimension, BF16 and FP16, causal masking, eager launch against CUDA Graphs, and a warm or cold L2. That gives 159 prefill and 244 decode shapes per GPU. Every GPU ran the same software: PyTorch 2.9 on CUDA 12.8, Triton 3.5, flash-attn 2.8.3 and FlashInfer 0.6.18, plus FlashAttention-3 built for the H100. Each comparison is between backends on the same GPU, never between GPUs, because the question is which kernel to run, not which GPU is faster.</p>
+      <p>Prefill covers 256 to 8,192 tokens; decode adds one token to a KV cache of 512 to 16,384. Around those I varied batch, head layout (full multi-head and grouped-query), head dimension, BF16 and FP16, causal masking, eager launch against CUDA Graphs, and a warm or cold L2. That gives 159 prefill and 244 decode shapes per GPU. Every GPU ran the same Python packages: PyTorch 2.9 on CUDA 12.8, Triton 3.5, flash-attn 2.8.3 and FlashInfer 0.6.18, plus FlashAttention-3 built for the H100. Each comparison is between backends on the same GPU, never between GPUs, because the question is which kernel to run, not which GPU is faster.</p>
     </section>
 
     <section id="ties">
@@ -344,7 +344,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
 
     <section id="prefill">
       <span class="kicker">Mechanism · prefill</span>
-      <h2>Why prefill moves: the fast kernels are built for specific GPUs</h2>
+      <h2>Why prefill moves</h2>
       <p>Prefill is matrix-multiply work, and the fastest prefill kernels are written around one tensor-core generation. Figure 7 plots each backend relative to the fastest one at every length; switch GPUs to compare.</p>
       <figure class="figure">
         <p class="fig-label">Figure 7</p>
@@ -354,31 +354,25 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
         <div class="svgbox"><svg id="plat" viewBox="0 0 720 330" role="img" aria-label="Each prefill backend's time divided by the fastest at that sequence length, for the selected GPU"></svg></div>
         <p class="fig-caption">Batch 4, 32 heads, head dimension 128, BF16, causal. The bottom line is the fastest backend at each length. Hover a point for its time in microseconds.</p>
       </figure>
-      <p>On the H100, two different limits decide the order. From 256 to 1,024 tokens, FlashAttention-3's time barely moves (84, 124, 108 µs) while the work grows sixteen-fold. A flat curve like that means a fixed per-call cost is setting the time, and cuDNN's fixed cost is lower: 36 µs at 256 tokens. Once there is enough work to fill the GPU, the kernel written for Hopper's asynchronous loads and warpgroup MMA takes over, and FlashAttention-3 leads from 1,024 tokens up. On the A10 and the Ada GPUs, the order is different again, and that is where the library build comes in.</p>
-      <p>I listed the GPU code shipped inside each installed library with <code>cuobjdump</code>. CUDA lets a GPU run code compiled for an older GPU of the same generation, so an A10 or an L40 can run kernels built for the A100. They run fine, but they were tuned for different hardware.</p>
+      <p>On the H100, two different limits decide the order. From 256 to 1,024 tokens, FlashAttention-3's time barely moves (84, 124, 108 µs) while the work grows sixteen-fold. A flat curve like that means a fixed per-call cost is setting the time, and cuDNN's fixed cost is lower: 36 µs at 256 tokens. Once there is enough work to fill the GPU, the kernel written for Hopper's asynchronous loads and warpgroup MMA takes over, and FlashAttention-3 leads from 1,024 tokens up. On the A10 and the Ada GPUs, the order is different again.</p>
+      <p>My first explanation for that was the library build. I listed the GPU code shipped inside each installed library with <code>cuobjdump</code>. CUDA lets a GPU run code compiled for an older GPU of the same generation, so an A10 or an L40 can run kernels built for the A100, and flash-attn ships nothing newer for them.</p>
       <figure class="figure">
         <p class="fig-label">Table 1</p>
         <h3 class="fig-title">flash-attn ships no native code for the A10 or the Ada GPUs; PyTorch ships it for all six</h3>
         <div class="matrixbox"><table class="matrix" id="prov"></table></div>
         <ul class="legend"><li><span class="dot" style="width:12px;height:12px;border-radius:50%;background:var(--ink);display:inline-block"></span>Native code for this GPU</li><li><span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--b-fa2);display:inline-block"></span>Runs code built for an older GPU</li><li><span class="jit">JIT</span>&nbsp;Compiles its kernels at run time</li></ul>
       </figure>
-      <p>The winners follow this table closely. FlashAttention-2 wins about half the prefill shapes on the A100, where its code is native, and almost none on the A10 and Ada GPUs, where it runs A100 code. Decode makes the point more sharply. PyTorch's SDPA decode path runs PyTorch's own build of the FlashAttention-2 kernels, so SDPA against flash-attn is the same algorithm in two different builds. Where both builds are native, flash-attn wins nearly every time. Where only PyTorch's is native, SDPA wins half to three quarters of the time.</p>
-      <figure class="figure">
-        <p class="fig-label">Figure 8</p>
-        <h3 class="fig-title">The same kernels rank differently depending on whose build is native</h3>
-        <ul class="legend"><li><span class="sw" style="background: var(--b-fa2)"></span>flash-attn has native code for this GPU</li><li><span class="sw hatch"></span>flash-attn runs A100 code here</li></ul>
-        <div class="svgbox"><svg id="build" viewBox="0 0 720 232" role="img" aria-label="Left: FlashAttention-2's share of prefill wins, 49 percent on A100 and 18 on RTX 5090 where native, 0 to 3 percent on A10, L40 and L40S. Right: SDPA's share of decode wins against flash-attn, 0 to 11 percent where flash-attn is native, 51 to 74 percent where it is not."></svg></div>
-        <p class="fig-caption">Left: share of prefill shapes where FlashAttention-2 is the fastest backend. On the H100 FlashAttention-3 takes those wins instead (48 of 87). Right: of the decode shapes won by either SDPA or flash-attn's KV-cache kernel, the share SDPA wins.</p>
-      </figure>
-      <p>Triton is consistent with this too. It compiles every kernel for the exact GPU at run time, so its code is always native. It is one of the two most frequent prefill winners on the A10 and both Ada GPUs, and wins nothing on the A100, where FlashAttention-2 is native. The direct test is to rebuild flash-attn with A10 and Ada targets and time it again, and that is the first experiment on my list. In practice, "FlashAttention-2 is faster" is a claim about one build on one GPU, so a benchmark report should name the build as well as the version.</p>
+      <p>Counting every win, the pattern looks convincing: FlashAttention-2 wins about half the prefill shapes on the A100, where its code is native, and almost none on the A10 and Ada GPUs, where it runs A100 code. But none of those wins clears the 10% bar from Figure 1, and decode points the other way. Running A100 code, flash-attn's KV-cache kernel has clear decode wins on the L40 (20 shapes) and the L40S (9).</p>
+      <p>So I tested the build directly. I compiled the same flash-attn source twice, once with A100 (sm_80) code only and once with native Ada (sm_89) code, and timed both on an Ada GPU, an RTX 4060 laptop, across 144 prefill shapes. The two builds ran at the same speed. The median ratio of their times was 0.991, and 80% of shapes fell between 0.96 and 1.03. At least on Ada, the build is not what moves the rankings.</p>
+      <p>Part of the answer at the short end may be the host. Many prefill winners finish in under 100 µs, and at that size an eager timing includes the time the CPU spends launching the kernel, which differs by backend and by machine. 14 of the 27 clear prefill winner changes are calls that short. Separating the kernel from the launch for those cells is the next measurement I want to make.</p>
     </section>
 
     <section id="decode">
       <span class="kicker">Mechanism · decode</span>
-      <h2>Why decode holds: every kernel is racing the same memory wall</h2>
+      <h2>Why decode holds: at large batch, memory sets the pace</h2>
       <p>Decode is the opposite workload. One new token per sequence reads the whole KV cache, about 2 · B · H<sub>kv</sub> · N · D · s bytes per step, and does very little math with it. Once the batch is large enough to fill the GPU, every good decode kernel is limited by the same thing, memory bandwidth, and that is why their ranking moves so much less.</p>
       <figure class="figure">
-        <p class="fig-label">Figure 9</p>
+        <p class="fig-label">Figure 8</p>
         <h3 class="fig-title">FlashInfer and FlashAttention-2 split the decode map on most GPUs; on the RTX 5090, FlashAttention-2 takes it</h3>
         <ul class="legend" id="wm-legend"></ul>
         <div class="svgbox"><svg id="wmap" viewBox="0 0 720 372" role="img" aria-label="Six grids of batch by KV length showing the fastest decode backend on each GPU, with clear winners drawn solid and close calls faded."></svg></div>
@@ -386,7 +380,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
       </figure>
       <p>Across the whole decode grid, FlashInfer is the fastest backend on half to two thirds of shapes on the A10, A100 and H100, with FlashAttention-2's KV-cache kernel taking most of the rest. The slice above uses grouped-query attention with 8 KV heads, where FlashAttention-2 does better, especially on the H100. Most of the map is faded because in decode the top backends are usually within a few percent of each other.</p>
       <figure class="figure">
-        <p class="fig-label">Figure 10</p>
+        <p class="fig-label">Figure 9</p>
         <h3 class="fig-title" id="dlat-title"></h3>
         <div class="controls">
           <span><span class="seg-label">GPU</span><span class="seg" data-group="dgpu" id="dgpu"></span></span>
@@ -395,11 +389,11 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
         <ul class="legend" id="d-legend"></ul>
         <div class="svgbox"><svg id="dlat" viewBox="0 0 720 310" role="img" aria-label="Each decode backend's time divided by the fastest at that KV length, for the selected GPU and batch"></svg></div>
         <dl class="stats" id="d-stats"></dl>
-        <p class="fig-caption">8 KV heads, head dimension 128, BF16. Effective bandwidth is the KV bytes the step must read divided by the measured time, against the copy bandwidth I measured on that GPU. With a warm L2, a small cache can read faster than memory allows.</p>
+        <p class="fig-caption">8 KV heads, head dimension 128, BF16. Effective bandwidth is the KV bytes the step must read divided by the measured time, against the copy bandwidth I measured on that GPU. With a warm L2, a small cache can read faster than memory allows. These are eager launches, so at batch 1 they include the CPU's launch overhead.</p>
       </figure>
-      <p>Shape still matters inside one GPU. At batch 1 on the H100, FlashAttention-2's KV-cache kernel takes about 102 µs at every length, a fixed cost rather than a bandwidth limit. FlashInfer is faster at 512 tokens and grows in step with the cache, to 860 µs at 16K. At batch 32 the GPU is full, every kernel is streaming memory, and the gap closes: FlashAttention-2 reads at an effective 2.49 TB/s at 16K, 83% of what a plain copy achieves on that H100, which leaves little room for any backend to pull ahead.</p>
+      <p>At batch 1 the eager numbers need care. On the H100, FlashAttention-2's KV-cache kernel takes about 102 µs at every length in eager mode, but 10 to 13 µs when the same call is replayed from a CUDA Graph, so most of the eager time is the CPU launching work. FlashInfer is different: its time grows with the cache even inside a graph (27, 53 and 104 µs at 512, 1K and 2K tokens), so at batch 1 its kernel really is slower. In eager mode FlashInfer looks faster at 512 tokens; in a graph, FlashAttention-2 is faster at every length I measured. At batch 32 the GPU is full, every kernel is streaming memory, and the gap closes: FlashAttention-2 reads at an effective 2.49 TB/s at 16K, 83% of what a plain copy achieves on that H100, which leaves little room for any backend to pull ahead.</p>
       <h3>The RTX 5090: when the usual winner isn't there</h3>
-      <p>Decode rankings shift most on the RTX 5090, and the reason is availability, not speed. FlashInfer compiles its kernels at run time against the installed CUDA toolkit, and under the CUDA 12.8 toolkit in this stack it didn't run on the 5090's sm_120. Every precompiled library ships sm_120 code and ran normally. Since FlashInfer is the most common decode winner on four of the other five GPUs, any pair that includes the 5090 changes decode winner about three times in four. FlashAttention-2's KV-cache kernel takes its place, winning 137 of 192 decode shapes on the 5090.</p>
+      <p>Decode rankings shift most on the RTX 5090, and the reason is availability, not speed. FlashInfer compiles its kernels at run time against the installed CUDA toolkit, and on the 5090 it never ran: every attempt failed with an error saying the GPU must be sm75 or newer. The precompiled libraries all ship sm_120 code built with the same CUDA 12.8 and ran normally, so the toolkit can target this GPU, and I don't yet know why FlashInfer failed. Since FlashInfer is the most common decode winner on four of the other five GPUs, any pair that includes the 5090 changes decode winner about three times in four. FlashAttention-2's KV-cache kernel takes its place, winning 137 of 192 decode shapes on the 5090.</p>
     </section>
 
     <section id="advice">
@@ -410,7 +404,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
         <li><p><strong>Tune prefill per GPU type, once, at deploy time.</strong> This is where winners move and where the reuse tail reaches 1.6×. A short sweep over the prompt lengths you actually serve is cheap next to that, and the engines already have the override flag.</p></li>
         <li><p><strong>Keep the decode default, and smoke-test it on every new GPU and toolkit.</strong> Decode choices travel well. The thing that breaks them is a backend that isn't there, so check that the preferred one loads before trusting the order.</p></li>
         <li><p><strong>Split prefill by prompt length.</strong> On one H100 the best backend changes between short and long prompts, so a single per-GPU entry leaves time on the table at one end. Two entries cover it.</p></li>
-        <li><p><strong>Run <code>cuobjdump</code> on the wheels you ship.</strong> It takes a minute and tells you whether a library is native on each GPU in the fleet, which explains rankings that otherwise look random.</p></li>
+        <li><p><strong>Time short calls in CUDA Graphs.</strong> Below about 100 µs an eager timing measures the CPU as much as the kernel. On the H100 a batch-1 decode call takes 102 µs eager and about 10 µs in a graph, and the ranking changes with it.</p></li>
         <li><p><strong>Require a real gap before changing a config.</strong> Most apparent winner changes in a raw benchmark diff are ties. Run several processes, pin them to the GPU's NUMA node, and look for 10% with an interval clear of 1.</p></li>
       </ol>
     </section>
@@ -420,21 +414,21 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
       <h2>Making the numbers trustworthy</h2>
       <p>Every GPU here was a rented cloud machine, so getting repeatable numbers took some work. The most useful technique came from the H100, a two-socket host with 208 cores. Timings inside one process were tight, but separate processes disagreed more than they should have. Each launch landed on whichever CPU socket the scheduler picked, and a process on the far socket pays an extra hop on every kernel launch and pinned-memory copy. Pinning each process to the CPUs of the GPU's own NUMA node fixed it.</p>
       <figure class="figure">
-        <p class="fig-label">Figure 11</p>
+        <p class="fig-label">Figure 10</p>
         <h3 class="fig-title">Pinning to the GPU's NUMA node cut run-to-run variation by more than three times</h3>
         <div class="svgbox"><svg id="numa" viewBox="0 0 720 196" role="img" aria-label="Median variation between process launches fell from 11.2 percent unpinned to 3.4 percent pinned; shapes with more than 25 percent variation fell from 30.7 to 9.9 percent."></svg></div>
         <p class="fig-caption">The full H100 decode grid, run twice with only CPU pinning changed. Variation is the coefficient of variation of the five per-process medians.</p>
       </figure>
       <p>A check for exclusive GPU access would never have caught this, because the GPU really was idle and exclusive. Only running every shape in five separate processes exposed it, which is also why the confidence intervals resample whole processes rather than single calls.</p>
-      <p>Two other checks back every number on this page. Each backend's output was compared against a reference implementation, and every one matched. And I recorded which kernels actually launched: in 99.5% of the runs I traced, the kernel family that ran was the one requested, so each latency belongs to the kernel it is labelled with. Each GPU ran on its own machine, so every comparison here is a ranking within one GPU, which is also how a serving team chooses a backend.</p>
+      <p>Two other checks back every number on this page. Each backend's output was compared against a reference implementation, and every one matched. And I recorded which kernels actually launched: in 99.5% of the runs I traced, the kernel family that ran was the one requested, so each latency belongs to the kernel it is labelled with. Every comparison here is a ranking within one GPU, which is also how a serving team chooses a backend. Two things I didn't control: GPU drivers differed between machines (versions 570 to 595), and some repeat runs went to parallel machines without a record of which one.</p>
     </section>
 
     <section id="next">
       <span class="kicker">Next</span>
       <h2>What comes next</h2>
       <ul class="next">
-        <li>Rebuild flash-attn with native A10 and Ada targets and time it against the stock wheel. This is the direct test of the build story in Figure 8.</li>
-        <li>Run FlashInfer on the RTX 5090 with a newer CUDA toolkit to complete the Blackwell decode picture.</li>
+        <li>Time the prefill shapes behind the 27 winner changes in CUDA Graphs, with kernel-only time from the trace, to see how many changes survive once the CPU is out of the measurement.</li>
+        <li>Find out why FlashInfer fails on the RTX 5090, and complete the Blackwell decode picture.</li>
         <li>Move decode to paged KV caches with realistic page sizes, the way serving engines call these kernels.</li>
         <li>Feed per-GPU choices into a running engine and measure the change in time to first token and tokens per second.</li>
       </ul>
@@ -454,7 +448,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
       <div class="tablebox"><table id="dev-table"></table></div>
       <div class="linkrow">
         <a class="pill" href="https://github.com/Srivatsan6923/attention-kernel-portability/blob/main/paper/main.pdf">Paper (PDF)</a>
-        <a class="pill" href="https://github.com/Srivatsan6923/attention-kernel-portability/releases/tag/v1.2">Measurements</a>
+        <a class="pill" href="https://github.com/Srivatsan6923/attention-kernel-portability/releases/tag/v1.3">Measurements</a>
         <a class="pill" href="https://github.com/Srivatsan6923/attention-kernel-portability">Code</a>
       </div>
     </section>
@@ -831,42 +825,14 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
       ['flash-attn 2.8.3', 'FlashAttention-2', [N, R, R, N, N]],
       ['PyTorch', 'SDPA and its own FlashAttention build', [N, N, N, N, N]],
       ['cuDNN', 'SDPA cuDNN backend', [N, N, R86, N, N]],
-      ['FlashInfer 0.6.18', 'builds kernels at run time', [J, J, J, J, '<span class="jit">not on CUDA 12.8</span>']]
+      ['FlashInfer 0.6.18', 'builds kernels at run time', [J, J, J, J, '<span class="jit">did not run</span>']]
     ];
     var h = '<thead><tr><th style="text-align:left">Library</th>' + cols.map(function (c) { return '<th><span class="kind">' + c[0] + '</span>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r) { h += '<tr><th scope="row">' + r[0] + '<small>' + r[1] + '</small></th>' + r[2].map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; });
     $('prov').innerHTML = h + '</tbody>';
   })();
 
-  /* fig 8: wins by build */
-  (function () {
-    var s = $('build'), defs = el('defs', {}, s);
-    var pat = el('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-    el('rect', { width: 2.4, height: 6, fill: v('--b-fa2') }, pat);
-    var native = { 'A100': 1, 'A10': 0, 'L40': 0, 'L40S': 0, 'H100': 1, 'RTX 5090': 1 };
-    var P = [
-      { t: 'FlashAttention-2 share of prefill wins', d: { 'A100': [35, 72], 'A10': [0, 72], 'L40': [2, 72], 'L40S': [0, 72], 'H100': [0, 87], 'RTX 5090': [13, 72] }, note: { 'H100': 'FA-3 wins' } },
-      { t: 'SDPA share of decode wins vs flash-attn', d: { 'A100': [0, 59], 'A10': [21, 41], 'L40': [73, 100], 'L40S': [106, 143], 'H100': [5, 83], 'RTX 5090': [17, 154] }, note: {} }
-    ];
-    P.forEach(function (p, k) {
-      var ox = k * 368, bw = 34, y0 = 30, H = 170, Y = function (f) { return y0 + H - H * f; };
-      el('text', { x: ox + 4, y: 14, 'font-size': 12.5, 'font-family': 'var(--font-sans)', 'font-weight': 600, fill: v('--ink') }, s, p.t);
-      [0, 0.5, 1].forEach(function (f) {
-        el('line', { x1: ox + 36, x2: ox + 352, y1: Y(f), y2: Y(f), stroke: v('--rule') }, s);
-        el('text', { x: ox + 30, y: Y(f) + 4, 'font-size': 10.5, 'text-anchor': 'end', fill: v('--muted') }, s, Math.round(f * 100) + '%');
-      });
-      GPUS.forEach(function (g, i) {
-        var x = ox + 46 + i * 52, f = p.d[g][0] / p.d[g][1], nat = native[g];
-        var r = el('rect', { x: x, y: Y(f), width: bw, height: Math.max(1.5, Y(0) - Y(f)), rx: 2, fill: nat ? v('--b-fa2') : 'url(#hatch)', stroke: v('--b-fa2'), 'stroke-width': nat ? 0 : 1.5 }, s);
-        tip(r, g + ': ' + p.d[g][0] + ' of ' + p.d[g][1]);
-        el('text', { x: x + bw / 2, y: Y(f) - 6, 'font-size': 12, 'font-weight': 600, 'text-anchor': 'middle', fill: v('--ink') }, s, Math.round(100 * f) + '%');
-        if (p.note[g]) el('text', { x: x + bw / 2, y: Y(0) - 22, 'font-size': 9.5, 'text-anchor': 'middle', fill: v('--b-fa3') }, s, p.note[g]);
-        el('text', { x: x + bw / 2, y: Y(0) + 16, 'font-size': 10.5, 'text-anchor': 'middle', fill: v('--ink') }, s, g === 'RTX 5090' ? '5090' : g);
-      });
-    });
-  })();
-
-  /* fig 9: decode winner maps */
+  /* fig 8: decode winner maps */
   (function () {
     var s = $('wmap'), used = {}, Ns = [512, 1024, 2048, 4096, 8192, 16384], Bs = [1, 8, 32, 64], cw = 34, ch = 27;
     GPUS.forEach(function (g, gi) {
@@ -890,7 +856,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
       '<li><span class="sw" style="background:var(--ink)"></span>clear winner</li><li><span class="sw faded" style="background:var(--ink)"></span>close call</li>';
   })();
 
-  /* fig 10: decode relative */
+  /* fig 9: decode relative */
   var DS = { g: 'H100', b: '1' };
   fillSeg('dgpu', GPUS, 'H100');
   function dlat() {
@@ -910,7 +876,7 @@ footer { border-top: 1px solid var(--rule); padding-block: 22px 40px; font-size:
   segs('dgpu', function (x) { DS.g = x; dlat(); });
   segs('dbatch', function (x) { DS.b = x; dlat(); });
 
-  /* fig 11: NUMA */
+  /* fig 10: NUMA */
   (function () {
     var s = $('numa');
     [{ t: 'Median run-to-run variation', a: 11.2, b: 3.4 }, { t: 'Shapes varying by more than 25%', a: 30.7, b: 9.9 }].forEach(function (m, k) {
