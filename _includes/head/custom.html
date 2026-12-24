@@ -1,0 +1,19 @@
+<!-- Fonts: Geist and Geist Mono, self-hosted (assets/fonts, SIL Open Font License) -->
+<link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- Set colour theme before first paint so there is no flash of the wrong theme -->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme',
+        stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="icon" href="/images/favicon.ico">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
+<link rel="alternate" type="application/atom+xml" title="Research Notes" href="/feed.xml">

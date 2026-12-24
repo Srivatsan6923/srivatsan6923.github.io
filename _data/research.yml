@@ -1,0 +1,342 @@
+# Research content. Drives the homepage focus cards and the /research/ page.
+#
+# statement : opening research statement on /research/
+# stack     : the five layers of "Research Across the AI Stack" (top to bottom)
+# pillars   : the four research areas
+#   key / number / label / title     identity (key = colour: systems | post | agents | multimodal)
+#   card, highlights, links          homepage column (2-4 links)
+#   figure, connects                 what the schematic shows; links to other areas (drawn in focus-plate.html)
+#   question                         fundamental research question
+#   problems                         problems I want to work on (interests, not results)
+#   expertise                        tools and techniques used in the listed work
+#   work                             evidence, each with:
+#       kind   : Paper | Project | Research role | Open source
+#       status : Published | Accepted · workshop | Under review | Ongoing | Completed | Merged
+#       note   : one line; only public, cleared facts. Findings of papers under review only once cleared.
+#       pick   : true = shown first; the rest sit under "Show more"
+#       code / article : public artifacts, when they exist
+# other     : smaller area shown after the pillars
+# emerging  : exploratory interests, kept separate from established work
+#
+# Confidentiality: no private code, no unpublished findings beyond what is already cleared,
+# nothing that identifies methods of papers under anonymous review.
+
+statement: >
+  I am interested in developing foundation models and AI systems that make effective use of computational
+  resources, learn reliably from feedback, and operate robustly in complex environments. My research spans
+  hardware-aware model execution, post-training, autonomous agent systems, and multimodal learning.
+
+stack:
+  - layer: "Applications and Perception"
+    pillar: multimodal
+    interface: "tasks, images, video, sensor data"
+    concepts: [Vision-language models, Surgical video QA, Biomedical imaging, 3D reconstruction, On-device detection]
+    projects:
+      - { label: "SurgLedger-C2F", url: "/projects/#surgledger" }
+      - { label: "MMBU", url: "/projects/#mmbu" }
+      - { label: "DRISHTI", url: /projects/drishti/ }
+      - { label: "CXRGenie", url: /projects/cxrgenie/ }
+  - layer: "Agentic Intelligence"
+    pillar: agents
+    interface: "trajectories, tool calls, claims to verify"
+    concepts: [Agent memory, Planning and tool use, Verification, Failure recovery, Evaluation]
+    projects:
+      - { label: "CONE", url: "/projects/#cone" }
+      - { label: "DataMaster memory", url: "/experience/#xie-lab" }
+      - { label: "Decoy audit", url: "/publications/#passing-the-null" }
+      - { label: "Phantom Claims", url: "/publications/#phantom-claims" }
+      - { label: "MedGemma testing", url: "/projects/#medgemma" }
+  - layer: "Model Learning and Post-Training"
+    pillar: post
+    interface: "rollouts, rewards, gradients"
+    concepts: [Reinforcement learning, Reward modeling, Fine-tuning, Distillation and quantization, Diffusion language models]
+    projects:
+      - { label: "Medical reward models", url: "/publications/#medical-reward-models" }
+      - { label: "Diffusion VLM stopping", url: "/projects/#diffusion-stop" }
+      - { label: "Model compression", url: "/experience/#mirl" }
+  - layer: "AI Infrastructure and Distributed Systems"
+    pillar: systems
+    interface: "training and serving jobs"
+    concepts: [LLM serving, Paged KV cache, Context parallelism, ML compilers, Collectives]
+    projects:
+      - { label: "Megatron-LM fix", url: "/open-source/#megatron-mtp" }
+      - { label: "OpenXLA fixes", url: "/open-source/#xla-alias" }
+      - { label: "SGLang tests", url: "/open-source/#sglang-decode-tests" }
+  - layer: "Hardware-Aware Computing"
+    pillar: systems
+    interface: "kernels, memory traffic, precision"
+    concepts: [CUDA and PTX, Triton and Gluon, Attention kernels, NVFP4 / FP8, Nsight profiling]
+    projects:
+      - { label: "Muse Spark kernels", url: /projects/muse-spark-h200/ }
+      - { label: "Attention portability", url: /projects/attention-kernel-portability/ }
+
+pillars:
+  - key: systems
+    number: "01"
+    figure: "KV pages move from memory to the tiles, one attention row is computed, and the new token is appended to the cache."
+    connects:
+      - { to: post, text: "Faster inference makes rollouts cheaper." }
+      - { to: agents, text: "Every agent step is a served model call." }
+    title: "ML Systems & AI Infrastructure"
+    label: "Primary focus"
+    card: "Kernels, runtimes and distributed-training code for LLMs, measured on real GPUs and checked for correctness upstream."
+    highlights: ["GPU kernels: CUDA, PTX, Triton", "LLM inference and serving", "Distributed training", "Hardware-aware optimization"]
+    links:
+      - { label: "Muse Spark on H200", url: /projects/muse-spark-h200/ }
+      - { label: "Attention portability", url: /projects/attention-kernel-portability/ }
+      - { label: "Megatron-LM &amp; OpenXLA fixes", url: /open-source/ }
+    question: "How can we make model training and inference more efficient across diverse hardware architectures?"
+    problems:
+      - "Kernel and attention-backend choices that stay fast when the GPU, the batch shape or the library build changes."
+      - "Finding the memory or synchronization dependency that actually bounds a layer, before optimizing arithmetic."
+      - "Low-precision execution (FP8, NVFP4) that keeps accuracy at serving scale."
+      - "Silent correctness bugs in distributed-training and compiler stacks, where results are wrong but nothing fails."
+    expertise: [CUDA C++, PTX, Triton, Gluon, CUTLASS, FlashAttention, SGLang, NVFP4 / FP8, Nsight Systems, Nsight Compute, Megatron-LM, XLA]
+    work:
+      - name: "Inference kernels for an 816B MoE LLM on NVIDIA H200"
+        pick: true
+        kind: Project
+        status: Completed
+        url: /projects/muse-spark-h200/
+        article: /projects/muse-spark-h200/
+        code: https://github.com/Srivatsan6923/muse-spark-kernels
+        note: "Open Kernel Challenge 2026. Single kernels ran 1.94–1.97× faster than FlashAttention-3 and Marlin on one H200, and a full decoder layer went from 172.1 to 83.3 µs. The challenge scored a separate KV-cache setting, which gave 1.022×."
+      - name: "Does the fastest attention kernel survive a change of GPU?"
+        pick: true
+        kind: Project
+        status: Completed
+        url: /projects/attention-kernel-portability/
+        article: /projects/attention-kernel-portability/
+        code: https://github.com/Srivatsan6923/attention-kernel-portability
+        note: "Attention backends timed on 6 NVIDIA GPUs. The clear prefill winner changed in 27 of 64 comparisons across five of them, mostly against the H100."
+      - name: "MTP gradients through the zigzag context-parallel roll"
+        pick: true
+        kind: Open source
+        status: Landed
+        url: /open-source/#megatron-mtp
+        note: "NVIDIA Megatron-LM. Gradients were silently dropped under zigzag context parallelism. Landed on main via #9599."
+      - name: "Special-case copies for a value repeated at aliased outputs"
+        kind: Open source
+        status: Merged
+        url: /open-source/#xla-alias
+        note: "OpenXLA. Aliased outputs could share one buffer and give wrong GPU results."
+      - name: "Collective-broadcast support for XLA:CPU"
+        kind: Open source
+        status: Under review
+        url: /open-source/#xla-cpu-broadcast
+        note: "OpenXLA."
+      - name: "Paged KV and mixed split counts in Triton decode attention tests"
+        kind: Open source
+        status: Under review
+        url: /open-source/#sglang-decode-tests
+        note: "SGLang."
+
+  - key: post
+    number: "02"
+    figure: "The policy samples several rollouts, a verifier scores each one, and the scores update the policy."
+    connects:
+      - { to: agents, text: "The trained policy is what the agent runs on." }
+    title: "Foundation Models & Post-Training"
+    label: "Active research"
+    card: "What a training or decoding signal actually changes in a model, and how to make that change reliable."
+    highlights: ["Reinforcement learning", "Reward modeling", "Fine-tuning and distillation", "Diffusion language models"]
+    links:
+      - { label: "Medical reward models", url: "/publications/#medical-reward-models" }
+      - { label: "Diffusion VLM stopping", url: "/projects/#diffusion-stop" }
+      - { label: "Model compression", url: "/experience/#mirl" }
+    question: "How can models learn more effectively from feedback, supervision, and their own reasoning trajectories?"
+    problems:
+      - "Reward models and verifiers that respond to the evidence that matters rather than to surface correlates."
+      - "Learning from a model's own reasoning trajectories without the policy exploiting the reward."
+      - "Decoding rules for diffusion language models that change behavior in a controlled, measurable way."
+      - "Fair measurement of post-training gains, for example controlling for output length."
+      - "Compressing and distilling models while keeping the behavior that matters."
+    expertise: [Reward modeling, Process reward models, GRPO, SFT, LoRA, Knowledge distillation, INT8 quantization, Masked-diffusion LMs]
+    work:
+      - name: "Learning When to Change: selective evidence sensitivity in medical reward models"
+        pick: true
+        kind: Paper
+        status: Under review
+        url: /publications/#medical-reward-models
+        note: "First author. Training on near-misses raised a verifier from 53.7% to 91.8% triplet accuracy at the same budget."
+      - name: "Teaching a diffusion VLM when to stop"
+        pick: true
+        kind: Project
+        status: Ongoing
+        url: /projects/#diffusion-stop
+        note: "Captions stopping after one sentence: 97.7% → 18.3% with a new decoding rule."
+      - name: "Compressing a surgical safety classifier for CPU"
+        pick: true
+        kind: Research role
+        status: Completed
+        url: /experience/#mirl
+        note: "MiRL, IIT Madras. LoRA, distillation and INT8: 344 MB → 22 MB, 3.5× lower latency, 98.2% of teacher accuracy."
+      - name: "Rewards for the positive-example NLL loss"
+        kind: Open source
+        status: Under review
+        url: /open-source/#nemo-rl-nll
+        note: "NVIDIA NeMo RL."
+
+  - key: agents
+    number: "03"
+    figure: "One tool call fails. Only the steps that used its result are re-run, and the log records what changed."
+    connects:
+      - { to: post, text: "Verified traces become training signal." }
+    title: "Agentic AI & Evaluation"
+    label: "Active research"
+    card: "Agents that remember what worked, claims checked against data, and recovery that touches only what a failure affected."
+    highlights: ["Agent memory", "Multi-agent systems", "Verification and evaluation", "Reliability and recovery"]
+    links:
+      - { label: "CONE", url: "/projects/#cone" }
+      - { label: "DataMaster memory", url: "/experience/#xie-lab" }
+      - { label: "Decoy audit", url: "/publications/#passing-the-null" }
+      - { label: "Phantom Claims", url: "/publications/#phantom-claims" }
+    question: "How can autonomous systems recognize failures, verify their actions, and recover without unnecessary computation?"
+    problems:
+      - "Detecting a wrong step or claim with checks grounded in data or execution, not in another model's opinion."
+      - "Recovering from a failure by re-running only the steps it affected, with an audit trail of what changed."
+      - "Memory that transfers what worked across tasks and lowers cost on new ones."
+      - "Evaluations that hold up when LLM judges disagree with ground truth."
+    expertise: [LLM agents, Tree search, Graph memory, Deterministic verifiers, Audit logs, Hierarchical bootstrap, LLM-as-judge evaluation, LangGraph]
+    work:
+      - name: "Passing the Null Is Not Enough: a decoy audit of a grader for AI-agent claims"
+        pick: true
+        kind: Paper
+        status: Accepted · workshop
+        url: /publications/#passing-the-null
+        note: "First author. AAAI 2027 workshop on evaluation for AI scientists, poster. The grader's top verdict passed 46.2% of decoys and no nulls."
+      - name: "Phantom Claims: a tissue-grounded verifier for agents' claims"
+        pick: true
+        kind: Paper
+        status: Accepted · workshop
+        url: /publications/#phantom-claims
+        note: "AAAI 2027 W3PHIAI, long presentation. LLM judges agreed with the verifier on only 44–57% of claims."
+      - name: "Cross-task memory for data-engineering agents"
+        kind: Research role
+        status: Ongoing
+        url: /experience/#xie-lab
+        note: "Prof. Pengtao Xie's lab. 16.9% lower time-to-target and 14.8% lower LLM API cost on 5 MLE-Bench Lite tasks."
+      - name: "CONE: selective recovery in LLM multi-agent systems"
+        pick: true
+        kind: Project
+        status: Completed
+        url: /projects/#cone
+        code: https://github.com/Srivatsan6923/cone-fault-recovery
+        note: "Given the faulty step, repaired all 708 injected failures with 1.76 steps re-run, against 2.30 for the strongest baseline."
+      - name: "Safety testing of MedGemma-27B"
+        kind: Project
+        status: Completed
+        url: /projects/#medgemma
+        code: https://github.com/Srivatsan6923/medgemma-failures
+        note: "Stopped a regular medication in 29% of discharge notes, vs. 1% when told to continue it."
+
+  - key: multimodal
+    number: "04"
+    figure: "Frames become patches and tokens, and the answer points back to the region and moment it came from."
+    connects:
+      - { to: systems, text: "Image tokens fill the KV cache." }
+      - { to: agents, text: "Visual evidence gives agents something to check against." }
+    title: "Multimodal AI & Computer Vision"
+    label: "Established research"
+    card: "Vision-language and perception systems for surgical video, biomedical images and phones."
+    highlights: ["Vision-language models", "Biomedical and surgical AI", "3D vision and perception", "On-device intelligence"]
+    links:
+      - { label: "SurgLedger-C2F", url: "/projects/#surgledger" }
+      - { label: "DRISHTI", url: /projects/drishti/ }
+      - { label: "CXRGenie", url: /projects/cxrgenie/ }
+      - { label: "MMBU", url: "/projects/#mmbu" }
+    question: "How can models ground their reasoning in visual and physical evidence rather than relying on learned correlations?"
+    problems:
+      - "Finding the evidence for an answer in long video, in time as well as in space."
+      - "Small vision-language models for biomedical images that keep accuracy across modalities."
+      - "Perception on a phone within a latency budget, without losing recall."
+      - "Using geometry (stereo, 3D reconstruction) as evidence a model can check."
+    expertise: [Qwen3-VL, LoRA, vLLM, SAM 2, DINOv2, YOLO, Core ML, LiteRT, Stereo calibration, 3D reconstruction, Medical image segmentation]
+    work:
+      - name: "Spatially Enhanced U-Net for OCTA segmentation"
+        pick: true
+        kind: Paper
+        status: Published
+        url: /publications/#octa-unet
+        note: "Engineering Applications of Artificial Intelligence, 2026."
+      - name: "Spatter-defect segmentation in X-ray CT"
+        kind: Paper
+        status: Published
+        url: /publications/#spatter-ct
+        note: "International Conference on Industrial Computed Tomography, 2026."
+      - name: "Dense-PMSFNet for OCTA segmentation"
+        kind: Paper
+        status: Published
+        url: /publications/#dense-pmsfnet
+        note: "IEEE Latin America Transactions, 2025."
+      - name: "SurgLedger-C2F: long-horizon surgical video QA"
+        pick: true
+        kind: Project
+        status: Completed
+        url: /projects/#surgledger
+        code: https://github.com/Srivatsan6923/SurgLedger-C2F
+        note: "8th place, MICCAI 2026 ORena FOCUS Challenge (PROCEDURE track)."
+      - name: "Small vision-language model for biomedical images"
+        kind: Project
+        status: Ongoing
+        url: /projects/#mmbu
+        note: "Stanford MARVL MMBU Challenge. Score 0.497 with the model trimmed from 2.21B to 1.77B parameters."
+      - name: "On-device ball detection and stereo tracking"
+        pick: true
+        kind: Research role
+        status: Completed
+        url: /experience/#playar
+        note: "Playar internship. 42 ms per frame on iPhone; recall raised from 0.65 to 0.92."
+      - name: "DRISHTI: on-device assistive vision"
+        kind: Project
+        status: Completed
+        url: /projects/drishti/
+        code: https://github.com/Srivatsan6923/DRISHTI
+        note: "Best Healthcare Hack, HARD Hack 2026."
+      - name: "CXRGenie: chest X-ray agent"
+        kind: Project
+        status: Completed
+        url: /projects/cxrgenie/
+        note: "B.Tech thesis. 70.1% on CheXbench vs. 55.2% for the LLM alone."
+
+other:
+  key: signal
+  title: "ML for Signal Processing & Sensing"
+  text: "Earlier work applying machine learning to physiological signals and antenna design."
+  work:
+    - name: "Low-cost PDMS patch antenna evaluated with ML algorithms"
+      kind: Paper
+      status: Published
+      url: /publications/#pdms-antenna
+      note: "Scientific Reports, 2025."
+    - name: "sEMG modeling and motor-unit decomposition"
+      kind: Project
+      status: Completed
+      url: /projects/#semg
+      note: "IISc Bengaluru. ICA to extract motor-unit recruitment patterns."
+
+# Exploratory interests. No established contributions are claimed here.
+emerging:
+  title: "Emerging Research Interests"
+  text: >
+    Directions I am beginning to explore, where I do not yet have published work. They extend the questions
+    above from models that read the world to systems that act in it. My first robotics projects are in state
+    estimation.
+  work:
+    - name: "Visual-inertial SLAM with an extended Kalman filter"
+      kind: Course project
+      status: Completed
+      url: /projects/#vi-slam
+      note: "IMU and stereo camera, three sequences."
+    - name: "Orientation tracking from an IMU, with panorama stitching"
+      kind: Course project
+      status: Completed
+      url: /projects/#imu-orientation
+      note: "Checked against motion capture on nine sequences."
+  topics:
+    - title: "Embodied AI"
+      question: "How should an agent's verification and recovery change when its actions have physical consequences?"
+    - title: "Robotics"
+      question: "How can perception, state estimation and learned policies share one account of uncertainty?"
+    - title: "World models"
+      question: "Can a learned model of the environment serve as the evidence an agent checks its plans against?"

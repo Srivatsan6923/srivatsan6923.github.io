@@ -1,0 +1,57 @@
+---
+layout: page
+title: "Research Notes"
+permalink: /notes/
+eyebrow: "Research notes & technical writing"
+lede: "Technical write-ups of my own experiments in machine learning systems: what was measured, how, and what held up."
+description: "Technical research notes by Srivatsan Sarvesan on ML systems, GPU optimization, post-training, agents and multimodal AI."
+redirect_from:
+  - /blogs/
+---
+{% comment %}
+Only published notes appear here (Jekyll drops `published: false`). Featured notes lead the list.
+Categories show up in the filter once they hold at least one note; no empty sections.
+{% endcomment %}
+{% assign all = site.blogs | sort: "date" | reverse %}
+{% assign featured = all | where_exp: "n", "n.featured == true" %}
+{% assign rest = all | where_exp: "n", "n.featured != true" %}
+{% assign ordered = featured | concat: rest %}
+
+<p class="notes-feed"><a href="/feed.xml">
+  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="5" cy="19" r="2" fill="currentColor"/><path d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  RSS<span class="visually-hidden">: subscribe to Research Notes</span></a></p>
+
+{% comment %} Search and category filter appear once there are enough notes to need them. {% endcomment %}
+{% if all.size > 5 %}<div class="notes-tools" hidden>
+  <label class="notes-search">
+    <span class="visually-hidden">Search notes</span>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input type="search" id="notes-q" placeholder="Search titles, abstracts and topics" autocomplete="off">
+  </label>
+  <div class="filter" role="group" aria-label="Filter by category">
+    <button type="button" class="filter__btn" aria-pressed="true" data-filter="all">All <span>{{ all.size }}</span></button>
+    {% for c in site.data.writing.categories %}{% assign n = all | where: "category", c.key | size %}{% if n > 0 %}
+    <button type="button" class="filter__btn" aria-pressed="false" data-filter="{{ c.key }}">{{ c.label }} <span>{{ n }}</span></button>
+    {% endif %}{% endfor %}
+  </div>
+</div>{% endif %}
+
+<div class="pcs" data-notes>
+  {% for n in ordered %}
+  {% assign href = n.external_url | default: n.url %}
+  {% assign c = site.data.writing.categories | where: "key", n.category | first %}
+  {% capture txt %}{{ n.title }} {{ n.abstract }} {{ n.tags | join: ' ' }} {{ c.label }}{% endcapture %}
+  <article class="pc note area--{{ c.pillar }}" data-cat="{{ n.category }}" data-text="{{ txt | strip_newlines | downcase | escape }}">
+    <a class="pc__fig note__fig" href="{{ href }}" tabindex="-1" aria-hidden="true"{% if n.image_bg %} style="background:{{ n.image_bg }}"{% endif %}>{% if n.image %}<img src="{{ n.image }}" alt="" loading="lazy" decoding="async">{% endif %}</a>
+    <div class="pc__body">
+      <p class="pc__area">{% include pillar-icon.html key=c.pillar %}<span class="pillar-tag">{{ c.label }}</span>{% if n.external_url %}<span class="note__type">Technical report</span>{% endif %}</p>
+      <h2 class="pc__title note__title"><a href="{{ href }}">{{ n.title }}</a></h2>
+      <p class="note__abstract">{{ n.abstract }}</p>
+      {% if n.tags.size > 0 %}<p class="pc__meta">{{ n.tags | join: " · " }}</p>{% endif %}
+      <p class="note__meta"><b><time datetime="{{ n.date | date_to_xmlschema }}">{{ n.date | date: "%b %Y" }}</time>{% if n.updated %}, updated {{ n.updated | date: "%b %Y" }}{% endif %}</b><span>{% include octicon.html name="clock" %}{% include reading-time.html doc=n %}</span></p>
+      <p class="pc__links"><a href="{{ href }}">Read article<span class="visually-hidden">: {{ n.title }}</span>{% include octicon.html name="arrow" %}</a>{% for l in n.related %}<a href="{{ l.url }}">{{ l.label }}{% if n.related.size > 0 %}<span class="visually-hidden">: {{ n.title }}</span>{% endif %}</a>{% endfor %}</p>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% if all.size > 5 %}<p class="notes-empty" hidden>No notes match that search.</p>{% endif %}

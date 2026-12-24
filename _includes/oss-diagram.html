@@ -1,0 +1,25 @@
+{% comment %}
+Diagrams for open-source case studies. include oss-diagram.html key="zigzag" | "aliasing"
+Styled by the .dg classes in _sass/_site.scss.
+{% endcomment %}
+{% case include.key %}
+{% when "zigzag" %}
+<svg class="dg" viewBox="0 0 380 262" role="img" aria-label="Zigzag context parallelism with two ranks: rank 0 holds chunks 0 and 3, rank 1 holds chunks 1 and 2. Rolling left by one token moves the first token of chunk 1 to the end of chunk 0 and the first token of chunk 3 to the end of chunk 2. On the last rank, chunk 1 takes the first token of its own chunk 2; chunk 3 is zero-filled. Before the fix, the forward exchange had no backward path, so gradients on received tokens never returned to the owning rank.">
+  <rect class="dg-box" x="4" y="2" width="162" height="32" rx="5"/><rect class="dg-box" x="214" y="2" width="162" height="32" rx="5"/>
+  <text class="dg-h" x="85" y="23">Rank 0</text><text class="dg-h" x="295" y="23">Rank 1</text>
+  <text x="85" y="56">chunk 0</text><text x="295" y="56">chunk 1</text>
+  <rect class="dg-b" x="23" y="64" width="28" height="28" rx="4"/><rect class="dg-b" x="55" y="64" width="28" height="28" rx="4"/><rect class="dg-b" x="87" y="64" width="28" height="28" rx="4"/><rect class="dg-p" x="119" y="64" width="28" height="28" rx="4"/><rect class="dg-p" x="233" y="64" width="28" height="28" rx="4"/><rect class="dg-b" x="265" y="64" width="28" height="28" rx="4"/><rect class="dg-b" x="297" y="64" width="28" height="28" rx="4"/><rect class="dg-b" x="329" y="64" width="28" height="28" rx="4"/>
+  <path class="dg-tok" d="M243 97C243 118 137 118 137 100"/><path class="dg-tokh" d="M133 104l4-5 4 5"/>
+  <path class="dg-grad" d="M129 97C129 138 251 138 251 100"/><path class="dg-grad" d="M247 104l4-5 4 5"/>
+  <text x="85" y="160">chunk 3</text><text x="295" y="160">chunk 2</text>
+  <rect class="dg-p" x="23" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="55" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="87" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="119" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="233" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="265" y="168" width="28" height="28" rx="4"/><rect class="dg-b" x="297" y="168" width="28" height="28" rx="4"/><rect class="dg-p" x="329" y="168" width="28" height="28" rx="4"/>
+  <path class="dg-tok" d="M41 201C41 230 339 230 339 204"/><path class="dg-tokh" d="M335 208l4-5 4 5"/>
+  <path class="dg-grad" d="M347 201C347 254 33 254 33 204"/><path class="dg-grad" d="M29 208l4-5 4 5"/>
+</svg>
+<figcaption><span class="dg-k dg-k--tok">Boundary tokens sent forward</span><span class="dg-k dg-k--grad">Gradients returned (the fix)</span></figcaption>
+{% when "aliasing" %}
+{% raw %}<svg class="dg" viewBox="0 0 380 198" role="img" aria-label="One value x is returned at outputs 0, 1 and 2; outputs 1 and 2 are aliased to donated parameters p0 and p1. On main, only output 0 is copied, so outputs 1 and 2 share one buffer and the two parameters are merged. With the fix, outputs 0 and 1 are copied and all three outputs have distinct buffers.">
+  <g transform="translate(0,0)"><rect class="dg-box" x="2" y="2" width="176" height="28" rx="5"/><text class="dg-h" x="90" y="21">Before</text><path class="dg-wire" d="M30 97L96 59M34 105H96M30 113L96 151"/><circle class="dg-b" cx="20" cy="105" r="15"/><text class="dg-on" x="20" y="109">x</text><rect class="dg-b" x="96" y="44" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="63">{0}</text><rect class="dg-r" x="96" y="90" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="109">{1} → p0</text><rect class="dg-r" x="96" y="136" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="155">{2} → p1</text><rect class="dg-copy" x="46" y="69" width="36" height="18" rx="9"/><text class="dg-c" x="64" y="82">copy</text><text x="90" y="190">p0 and p1 share a buffer</text></g>
+  <g transform="translate(200,0)"><rect class="dg-box" x="2" y="2" width="176" height="28" rx="5"/><text class="dg-h" x="90" y="21">With the fix</text><path class="dg-wire" d="M30 97L96 59M34 105H96M30 113L96 151"/><circle class="dg-b" cx="20" cy="105" r="15"/><text class="dg-on" x="20" y="109">x</text><rect class="dg-b" x="96" y="44" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="63">{0}</text><rect class="dg-p" x="96" y="90" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="109">{1} → p0</text><rect class="dg-g" x="96" y="136" width="78" height="30" rx="4"/><text class="dg-on" x="135" y="155">{2} → p1</text><rect class="dg-copy" x="46" y="69" width="36" height="18" rx="9"/><text class="dg-c" x="64" y="82">copy</text><rect class="dg-copy" x="46" y="96" width="36" height="18" rx="9"/><text class="dg-c" x="64" y="109">copy</text><text x="90" y="190">three distinct buffers</text></g>
+</svg>
+{% endraw %}{% endcase %}

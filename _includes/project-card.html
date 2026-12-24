@@ -1,0 +1,12 @@
+{% comment %} One project in the Projects gallery. include project-card.html item=p (from _data/projects.yml). Styles: "Projects gallery" in _sass/_site.scss. {% endcomment %}{% assign it = include.item %}
+<article class="pc area--{{ it.pillar }}"{% if it.anchor %} id="{{ it.anchor }}"{% endif %} data-pillar="{{ it.pillar }}">
+  {% if it.contain %}<div class="pc__fig pc__fig--logo"><img src="{{ it.image }}" alt="{{ it.alt }}" loading="lazy" decoding="async"></div>{% else %}<a class="pc__fig{% if it.cover %} pc__fig--cover{% endif %}" data-zoom href="{{ it.image }}"{% if it.bg %} style="background:{{ it.bg }}"{% endif %} data-cap="{{ it.title | escape }}" aria-label="Enlarge figure: {{ it.alt | escape }}"><img src="{{ it.image }}" alt="" loading="lazy" decoding="async"><span class="pc__zoom">{% include octicon.html name="expand" %}</span></a>{% endif %}
+  <div class="pc__body">
+    <p class="pc__area">{% include pillar-icon.html key=it.pillar %}{% include pillar-tag.html key=it.pillar %}</p>
+    <h3 class="pc__title">{% if it.url %}<a href="{{ it.url }}">{{ it.title }}</a>{% else %}{{ it.title }}{% endif %}</h3>
+    <p class="pc__meta">{{ it.meta }}</p>
+    <p class="pc__find">{{ it.finding }}</p>
+    <details class="pc__more"><summary>Details<span class="visually-hidden">: {{ it.title }}</span>{% include octicon.html name="chevron" %}</summary><p>{{ it.desc }}</p></details>
+    {% if it.url or it.code or it.paper_page %}<p class="pc__links">{% if it.url %}<a href="{{ it.url }}">{% include octicon.html name="file" %}{% if it.note %}Report{% else %}Project page{% endif %}<span class="visually-hidden">: {{ it.title }}</span></a>{% endif %}{% if it.paper_page %}<a href="{{ it.paper_page }}">{% include octicon.html name="book" %}Paper<span class="visually-hidden">: {{ it.title }}</span></a>{% endif %}{% if it.code %}<a href="{{ it.code }}" target="_blank" rel="noopener">{% include octicon.html name="github" %}Code<span class="visually-hidden">: {{ it.title }}</span></a>{% endif %}</p>{% endif %}
+  </div>
+</article>

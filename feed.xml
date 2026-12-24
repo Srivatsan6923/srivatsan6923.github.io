@@ -1,0 +1,28 @@
+---
+layout: null
+permalink: /feed.xml
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  {% assign notes = site.blogs | sort: "date" | reverse %}
+  <title>{{ site.author.name | default: "Srivatsan Sarvesan" | xml_escape }}: Research Notes</title>
+  <subtitle>Technical write-ups on ML systems, GPU optimization, post-training, agents and multimodal AI.</subtitle>
+  <link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ '/notes/' | absolute_url }}" rel="alternate" type="text/html"/>
+  <id>{{ '/notes/' | absolute_url }}</id>
+  {% assign newest = 0 %}{% for n in notes %}{% assign t = n.updated | default: n.date | date: "%s" | plus: 0 %}{% if t > newest %}{% assign newest = t %}{% endif %}{% endfor %}
+  <updated>{% if newest > 0 %}{{ newest | date: "%Y-%m-%dT%H:%M:%S%:z" }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  <author><name>{{ site.author.name | default: "Srivatsan Sarvesan" | xml_escape }}</name></author>
+  {% for n in notes %}{% assign href = n.external_url | default: n.url | absolute_url %}
+  <entry>
+    <title>{{ n.title | xml_escape }}</title>
+    <link href="{{ href }}" rel="alternate" type="text/html"/>
+    <id>{{ href }}</id>
+    <published>{{ n.date | date_to_xmlschema }}</published>
+    <updated>{{ n.updated | default: n.date | date_to_xmlschema }}</updated>
+    {% assign cat = site.data.writing.categories | where: "key", n.category | first %}{% if cat %}<category term="{{ cat.label | xml_escape }}"/>{% endif %}
+    <summary>{{ n.abstract | strip | xml_escape }}</summary>
+  </entry>
+  {% endfor %}
+</feed>

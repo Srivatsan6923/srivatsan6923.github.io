@@ -1,0 +1,17 @@
+# Header navigation, in order. The site name links home.
+# Education, teaching and honors live on /experience/; /education/ and /teaching/ redirect there.
+main:
+  - title: "Research"
+    url: /research/
+  - title: "Projects"
+    url: /projects/
+  - title: "Publications"
+    url: /publications/
+  - title: "Open Source"
+    url: /open-source/
+  - title: "Notes"
+    url: /notes/
+  - title: "Experience"
+    url: /experience/
+  - title: "CV"
+    url: /cv/

@@ -1,0 +1,21 @@
+{% comment %}
+Contributions of one research area.  include research-group.html work=a.work title="..." all=true
+Items with pick: true come first; the others go under "Show more". all=true lists everything.
+{% endcomment %}
+{% capture top %}{% endcapture %}{% capture rest %}{% endcapture %}{% assign n_rest = 0 %}
+{% for w in include.work %}
+{% capture row %}<li>
+  <span class="rw__st{% case w.status %}{% when 'Accepted · workshop' or 'Landed' or 'Merged' %} is-ok{% endcase %}">{% case w.status %}{% when 'Published' %}{% include octicon.html name="book" %}{% when 'Merged' %}{% include octicon.html name="merged" %}{% when 'Landed' %}{% include octicon.html name="landed" %}{% when 'Ongoing' %}{% include octicon.html name="beaker" %}{% when 'Under review' %}{% if w.kind == 'Open source' %}{% include octicon.html name="review" %}{% else %}{% include octicon.html name="clock" %}{% endif %}{% else %}{% include octicon.html name="check" %}{% endcase %}{{ w.status | replace: ' · workshop', '' }}</span>
+  <div>
+    <p><a class="rw__name" href="{{ w.url }}">{{ w.name }}</a> <span class="rw__kind">{% if w.status contains 'workshop' %}Workshop paper{% else %}{{ w.kind }}{% endif %}</span></p>
+    <p class="rw__note">{{ w.note }}</p>
+  </div>
+  <span class="rw__links">{% if w.article %}<a href="{{ w.article }}">{% include octicon.html name="file" %}Article<span class="visually-hidden">: {{ w.name }}</span></a>{% endif %}{% if w.code %}<a href="{{ w.code }}" target="_blank" rel="noopener">{% include octicon.html name="github" %}Code<span class="visually-hidden">: {{ w.name }}</span></a>{% endif %}</span>
+</li>{% endcapture %}
+{% if w.pick or include.all %}{% assign top = top | append: row %}{% else %}{% assign rest = rest | append: row %}{% assign n_rest = n_rest | plus: 1 %}{% endif %}
+{% endfor %}
+<div class="rgroup">
+  <h3 class="label">{{ include.title }}</h3>
+  <ul class="rw">{{ top }}</ul>
+  {% if n_rest > 0 %}<details class="rw-more"><summary>Show {{ n_rest }} more{% include octicon.html name="chevron" %}</summary><ul class="rw">{{ rest }}</ul></details>{% endif %}
+</div>

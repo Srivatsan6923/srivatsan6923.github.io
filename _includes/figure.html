@@ -1,0 +1,8 @@
+{% comment %}
+Figure with caption. include figure.html src="/x.png" alt="..." caption="**Figure 1.** ..." [wide=true]
+Captions accept Markdown. Images open full size in a new tab.
+{% endcomment %}
+<figure class="fig{% if include.wide %} fig--wide{% endif %}">
+  <a href="{{ include.src }}" target="_blank" rel="noopener"><img src="{{ include.src }}" alt="{{ include.alt | escape }}" loading="lazy"></a>
+  {% if include.caption %}<figcaption>{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+</figure>

@@ -1,0 +1,65 @@
+---
+description: "Research and industry experience, education, teaching and honors of Srivatsan Sarvesan: UC San Diego, IIT Madras, NIT Tiruchirappalli."
+layout: page
+title: "Experience"
+permalink: /experience/
+eyebrow: "Experience"
+lede: "Research positions and internships, followed by education, teaching and honors."
+redirect_from:
+  - /education/
+  - /teaching/
+---
+<nav class="toc toc--inline" aria-label="On this page">
+  <ol>
+    <li><a href="#research-industry">Research &amp; industry</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#teaching">Teaching</a></li>
+    <li><a href="#honors">Honors</a></li>
+  </ol>
+</nav>
+
+<section class="panel xp" aria-labelledby="research-industry">
+  <h2 class="xp__h" id="research-industry">Research &amp; industry</h2>
+  {% for x in site.data.experience %}
+  <article class="xp__row" id="{{ x.anchor }}">
+    <img class="xp__logo" src="{{ x.logo | replace: "/UCSD.png", "/home/ucsd-seal.png" }}" alt="" width="52" height="52" loading="lazy">
+    <div class="xp__head">
+      <div><h3>{{ x.org }}</h3><p class="xp__role">{{ x.role }}</p><p class="xp__focus">{{ x.badge }}</p></div>
+      <p class="xp__dates">{{ x.dates }}</p>
+    </div>
+    <ul class="xp__work">{% for w in x.work %}<li>{{ w }}</li>{% endfor %}</ul>
+    {% if x.links %}<p class="xp__links">{% for l in x.links %}<a href="{{ l.url }}">{% if l.url contains "/publications/" %}{% include octicon.html name="book" %}{% else %}{% include octicon.html name="file" %}{% endif %}{{ l.label }}</a>{% endfor %}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel xp" aria-labelledby="education">
+  <h2 class="xp__h" id="education">Education</h2>
+  {% for e in site.data.education %}
+  <article class="xp__row">
+    <img class="xp__logo" src="{{ e.logo | replace: "/UCSD.png", "/home/ucsd-seal.png" }}" alt="" width="52" height="52" loading="lazy">
+    <div class="xp__head">
+      <div><h3>{{ e.org }}</h3><p class="xp__role">{{ e.title | default: e.degree }}</p><p class="xp__focus">{{ e.detail }}</p></div>
+      <p class="xp__dates">{{ e.dates }}</p>
+    </div>
+    <div class="xp__edu">
+      {% if e.tags %}<p class="xp__tags">{% for t in e.tags %}<span>{{ t }}</span>{% endfor %}</p>{% endif %}
+      {% if e.note %}<p>{{ e.note }}</p>{% endif %}
+      <details class="xp__more"><summary>{{ e.more }}<span class="visually-hidden">: {{ e.org }}</span>{% include octicon.html name="chevron" %}</summary>
+        {% for s in e.sections %}{% if e.sections.size > 1 %}<p class="xp__label">{{ s.label }}</p>{% endif %}<div class="xp__body">{{ s.body }}</div>{% endfor %}
+      </details>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<div class="split split--even xp-pair">
+  <section class="panel" aria-labelledby="teaching">
+    <h2 class="xp__h" id="teaching">Teaching</h2>
+    <ul class="honors">{% for post in site.teaching reversed %}<li class="k--lab"><span class="honors__i">{% include octicon.html name="cap" %}</span><div><p class="honors__t">{{ post.title }}</p><p>{{ post.type }} · {{ post.format }} · IIT Madras</p><p>{{ post.semester }} · with {% for prof in post.professors %}<a href="{{ prof.url }}" target="_blank" rel="noopener">Prof. {{ prof.name }}</a>{% unless forloop.last %} and {% endunless %}{% endfor %}</p>{% if post.course_url %}<p class="xp__links"><a href="{{ post.course_url }}" target="_blank" rel="noopener">Course page<span class="visually-hidden">: {{ post.title }}</span>{% include octicon.html name="arrow" %}</a></p>{% endif %}</div></li>{% endfor %}</ul>
+  </section>
+  <section class="panel" aria-labelledby="honors">
+    <h2 class="xp__h" id="honors">Honors &amp; awards</h2>
+    {% include honors.html %}
+  </section>
+</div>

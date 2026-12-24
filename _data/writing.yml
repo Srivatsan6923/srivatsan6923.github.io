@@ -1,0 +1,27 @@
+# Research-notes taxonomy. `pillar` picks the accent colour from the design system.
+# The archive only shows a category once it has at least one published note.
+categories:
+  - key: systems
+    label: "ML Systems & AI Infrastructure"
+    short: "ML Systems"
+    pillar: systems
+  - key: gpu
+    label: "GPU Architecture & Optimization"
+    short: "GPU"
+    pillar: systems
+  - key: post-training
+    label: "Foundation Models & Post-Training"
+    short: "Post-Training"
+    pillar: post
+  - key: agents
+    label: "Agentic AI & Evaluation"
+    short: "Agents"
+    pillar: agents
+  - key: multimodal
+    label: "Multimodal AI & Computer Vision"
+    short: "Multimodal"
+    pillar: multimodal
+  - key: perspectives
+    label: "Research Perspectives"
+    short: "Perspectives"
+    pillar: signal

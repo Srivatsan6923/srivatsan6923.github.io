@@ -1,0 +1,12 @@
+{% comment %} One paper on the Publications page. include pub.html item=p (from _publications/). Styles: "Publications" in _sass/_site.scss. {% endcomment %}{% assign it = include.item %}{% if it.year %}{% assign yr = it.year | append: '' %}{% else %}{% assign yr = it.date | date: "%Y" %}{% endif %}
+<article class="pub" id="{{ it.anchor }}">
+  <a class="pc__fig pub__fig" data-zoom href="{{ it.image }}" data-cap="{{ it.title | escape }}" aria-label="Enlarge figure: {{ it.alt | escape }}"><img src="{{ it.image }}" alt="" loading="lazy" decoding="async"><span class="pc__zoom">{% include octicon.html name="expand" %}</span></a>
+  <div class="pub__body">
+    <h3 class="pub__title">{% if it.paperurl %}<a href="{{ it.paperurl }}" target="_blank" rel="noopener">{{ it.title }}</a>{% else %}{{ it.title }}{% endif %}</h3>
+    <p class="pub__by">{{ it.authors | replace: 'S. Sarvesan', '<strong class="me">S. Sarvesan</strong>' }}</p>
+    {% if it.status != 'Under review' %}<p class="pub__venue"><em>{{ it.venue }}</em>{% unless it.venue contains yr %}, {{ yr }}{% endunless %}</p>{% endif %}
+    <p class="pub__tags">{% if it.status contains 'accepted' %}<span class="is-ok">{% include octicon.html name="check" %}Accepted</span>{% elsif it.status == 'Under review' %}<span>{% include octicon.html name="clock" %}Under review</span>{% else %}<span>{% include octicon.html name="book" %}Published</span>{% endif %}{% if it.format %}<span>{% include pillar-icon.html key="talk" %}{{ it.format }}</span>{% endif %}</p>
+    <p class="pub__desc">{{ it.excerpt | strip_html }}</p>
+    {% if it.paperurl or it.codeurl or it.bibtex %}<div class="pub__links">{% if it.paperurl %}<a href="{{ it.paperurl }}" target="_blank" rel="noopener">{% include octicon.html name="file" %}Paper<span class="visually-hidden">: {{ it.title }}</span></a>{% endif %}{% if it.codeurl %}<a href="{{ it.codeurl }}" target="_blank" rel="noopener">{% include octicon.html name="github" %}Code<span class="visually-hidden">: {{ it.title }}</span></a>{% endif %}{% if it.bibtex %}<details class="bibtex"><summary>{% include pillar-icon.html key="quote" %}BibTeX<span class="visually-hidden">: {{ it.title }}</span></summary><div class="bibtex__box"><button type="button" class="bibtex__copy" hidden>Copy</button><pre tabindex="0" role="region" aria-label="BibTeX entry: {{ it.title | escape }}">{{ it.bibtex | escape | strip }}</pre></div></details>{% endif %}</div>{% endif %}
+  </div>
+</article>

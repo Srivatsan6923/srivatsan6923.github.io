@@ -1,0 +1,1 @@
+<ul class="honors">{% for a in site.data.home.awards %}<li class="k--{{ a.kind }}"><span class="honors__i">{% include kind-icon.html kind=a.kind %}</span><div><p class="honors__t">{{ a.title }}</p><p>{{ a.org }} · {{ a.year }}</p><p class="honors__n">{{ a.note }}</p></div></li>{% endfor %}</ul>

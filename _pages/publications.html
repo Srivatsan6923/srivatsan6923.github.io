@@ -1,0 +1,21 @@
+---
+description: "Publications by Srivatsan Sarvesan, grouped by status: journal and conference papers, accepted workshop papers and work under review."
+layout: page
+title: "Publications"
+permalink: /publications/
+eyebrow: "Publications"
+lede: "Research in machine learning, autonomous agents and multimodal intelligence."
+---
+{% assign pubs = site.publications | sort: 'date' | reverse %}
+{% if site.author.googlescholar %}<p class="pubs__scholar"><a href="{{ site.author.googlescholar }}" target="_blank" rel="noopener">{% include octicon.html name="cap" %}Google Scholar{% include octicon.html name="arrow" %}</a></p>{% endif %}
+<div class="panel pubs">
+{% assign groups = "Workshop · accepted|Conference|Journal|Under review" | split: "|" %}
+{% assign headings = "Accepted workshop papers|Conference papers|Journal articles|Research in progress" | split: "|" %}
+{% for g in groups %}{% assign items = pubs | where: "status", g %}{% if items.size > 0 %}
+  {% assign a = items.first %}{% assign z = items.last %}{% if a.year %}{% assign y1 = a.year | append: '' %}{% else %}{% assign y1 = a.date | date: "%Y" %}{% endif %}{% if z.year %}{% assign y0 = z.year | append: '' %}{% else %}{% assign y0 = z.date | date: "%Y" %}{% endif %}
+  <section>
+    <h2 class="gsec__h">{{ headings[forloop.index0] }}<span>{% if y0 != y1 %}{{ y0 }}–{% endif %}{{ y1 }}</span></h2>
+    {% for p in items %}{% include pub.html item=p %}{% endfor %}
+  </section>{% endif %}{% endfor %}
+</div>
+{% include zoom.html %}

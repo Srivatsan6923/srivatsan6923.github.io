@@ -1,0 +1,25 @@
+---
+layout: compress
+---
+{% comment %}
+Site shell used by every page. Header, footer and scripts are shared so all
+pages read as one site. Page-specific layouts (home, page, single) sit on top.
+{% endcomment %}
+<!doctype html>
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js">
+  <head>
+    {% include head.html %}
+    {% include head/custom.html %}
+  </head>
+  <body class="layout-{{ page.layout | default: 'page' }}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% include site-header.html %}
+    <main id="main" tabindex="-1">
+      {{ content }}
+    </main>
+    {% include site-footer.html %}
+    <script src="/assets/js/site.js" defer></script>
+    {% if page.layout == "home" or page.url == "/projects/" or page.url == "/publications/" %}<script src="/assets/js/zoom.js" defer></script>{% endif %}
+    {% if page.layout == "home" %}<script src="/assets/js/home.js" defer></script>{% endif %}
+  </body>
+</html>

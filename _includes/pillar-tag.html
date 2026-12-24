@@ -1,0 +1,11 @@
+{% comment %}Small research-area label: coloured dot + short name. include pillar-tag.html key="systems"{% endcomment %}
+{% case include.key %}
+  {% when 'systems' %}{% assign pname = 'ML Systems' %}
+  {% when 'post' %}{% assign pname = 'Post-Training' %}
+  {% when 'agents' %}{% assign pname = 'Agents & Evaluation' %}
+  {% when 'multimodal' %}{% assign pname = 'Multimodal & Vision' %}
+  {% when 'robotics' %}{% assign pname = 'Robotics' %}
+  {% when 'signal' %}{% assign pname = 'Signal Processing' %}
+  {% else %}{% assign pname = '' %}
+{% endcase %}
+{% if pname != '' %}<span class="pillar-tag pillar--{{ include.key }}">{{ pname }}</span>{% endif %}

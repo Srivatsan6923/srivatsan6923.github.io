@@ -1,0 +1,97 @@
+# Research/work roles, newest first. Rendered by _pages/experience.html.
+# work: one bullet per contribution, with <strong> on the key results and terms.
+- org: "Prof. Pengtao Xie @ UC San Diego"
+  anchor: xie-lab
+  logo: /images/UCSD.png
+  role: "Student Researcher, Autonomous AI Systems"
+  dates: "Apr 2026 – Present"
+  badge: "LLM Agents · Agent Memory · Data-Centric AI"
+  work:
+    - "Added <strong>graph-based memory</strong> to DataMaster, an LLM-agent framework that automates data engineering, so agents reuse what worked on earlier ML tasks. In leave-one-task-out tests on 5 MLE-Bench Lite tasks, it cut time-to-target by <strong>16.9%</strong> and LLM API cost by <strong>14.8%</strong> compared with no memory."
+    - "Building models that predict the gain, cost and failure risk of each candidate data transformation, and a <strong>cost-aware controller</strong> to improve on DataMaster's UCB tree search under a fixed compute budget."
+
+- org: "Playar"
+  anchor: playar
+  kind: industry
+  logo: /images/playar.jpg
+  role: "Mobile Computer Vision Intern, Cricket Analytics"
+  dates: "Jun 2026 – Sep 2026"
+  badge: "On-Device Detection · Stereo Vision · Tracking"
+  work:
+    - "Shipped a <strong>YOLO26 ball detector to iPhone</strong> as an FP16 Core ML model running at <strong>42 ms per frame</strong>, within 2% of the PyTorch model's recall."
+    - "Built an 11.8K-frame benchmark from 120-fps stereo video and raised ball-detection recall from <strong>0.65 to 0.92</strong>."
+    - "Automated recalibration of a two-iPhone stereo rig, cutting relative rotation error from <strong>7.95° to 0.54°</strong>."
+    - "Compared 8 ball-tracking methods and deployed a Viterbi-style linker with <strong>0 false tracks</strong> per clip on 12 held-out camera views."
+
+- org: "CIPRA.ai"
+  anchor: cipra
+  kind: industry
+  logo: /images/cipra_ai.jpg
+  role: "Data Science / ML Intern"
+  dates: "May 2026 – Jul 2026"
+  badge: "Healthcare Analytics · Patient Retention · Cuffless BP"
+  work:
+    - "Owned <strong>churn and patient-retention analytics</strong> for remote hypertension and diabetes programs, reporting to both co-founders: at-risk thresholds, early-warning triggers that guide re-engagement, and a Tableau dashboard for the clinical and operations teams."
+    - "Built a <strong>cuffless blood-pressure model</strong> from raw PPG that calibrates to each patient from as few as <strong>10 readings</strong> and met the <strong>ISO 81060-2</strong> accuracy standard in internal testing."
+
+- org: "MiRL @ Indian Institute of Technology, Madras"
+  anchor: mirl
+  logo: /images/IIT_Madras.png
+  role: "Research Assistant"
+  dates: "Jun 2024 – Aug 2025"
+  badge: "3D Computer Vision · AI in Healthcare"
+  work:
+    - "Shrank a DINOv2-based surgical safety classifier (Critical View of Safety) to run on CPU with LoRA fine-tuning, <strong>knowledge distillation and INT8 quantization</strong>: <strong>344 MB to 22 MB</strong> and <strong>3.5× lower latency</strong>, keeping <strong>98.2%</strong> of the teacher's accuracy."
+    - "Adapted <strong>SAM 2</strong> to segment hepatocystic anatomy and surgical tools, reaching <strong>89.4% mIoU</strong>."
+    - "Built a <strong>2D-to-3D coronary artery reconstruction</strong> from biplane X-ray angiography with <strong>0.42 mm</strong> mean error, deployed with <strong>Meril Life Sciences</strong>."
+  links:
+    - { label: "Surgical AI", url: "/projects/cvs_classification/" }
+    - { label: "Coronary reconstruction", url: "/projects/2d-3d-recon/" }
+    - { label: "CXRGenie", url: "/projects/cxrgenie/" }
+
+- org: "MICAIH Lab @ NIT Trichy"
+  anchor: micaih
+  logo: /images/NITT.png
+  role: "Research Assistant"
+  dates: "Aug 2023 – May 2025"
+  badge: "Deep Learning–based Diagnosis"
+  work:
+    - "Built <strong>FusionDecompNet</strong>, an MRI–PET fusion network for Alzheimer's staging (NC, MCI, AD) that reached <strong>94.7%</strong> three-class accuracy."
+    - "Developed two <strong>OCTA segmentation</strong> models for the retinal microvasculature and FAZ, Dense-PMSFNet and a spatially enhanced U-Net with non-local attention gates, <strong>each published as a journal paper</strong>."
+  links:
+    - { label: "FusionDecompNet", url: "/projects/multimodal_alzheimer/" }
+    - { label: "Dense-PMSFNet paper", url: "/publications/#dense-pmsfnet" }
+    - { label: "U-Net paper", url: "/publications/#octa-unet" }
+
+- org: "Motorola Lab @ NIT Trichy"
+  anchor: motorola
+  logo: /images/NITT.png
+  role: "Research Intern"
+  dates: "Sep 2024 – Dec 2024"
+  badge: "Flexible & ML-Driven Antenna Design"
+  work:
+    - "Designed a <strong>flexible hexagonal patch antenna</strong> on PDMS for sub-6&nbsp;GHz 5G wearables, with <strong>3.2&nbsp;dB peak gain</strong> and a validated low-cost fabrication process."
+    - "Compared Random Forest, XGBoost, CatBoost and LightGBM to <strong>optimize antenna parameters</strong> from full-wave EM simulation data."
+  links:
+    - { label: "Scientific Reports paper", url: "/publications/#pdms-antenna" }
+
+- org: "A*STAR SimTech, Singapore"
+  anchor: astar
+  logo: /images/A_STAR_logo.png
+  role: "Research Intern"
+  dates: "Jun 2024 – Sep 2024"
+  badge: "Additive Metal Particle Defect Segmentation"
+  work:
+    - "Developed a <strong>spatial-attention segmentation model</strong> to detect spatter-particle defects in X-ray computed tomography, improving defect-detection accuracy for quality control of additively manufactured metal parts."
+  links:
+    - { label: "iCT 2026 paper", url: "/publications/#spatter-ct" }
+
+- org: "Movement Control Lab @ IISc Bengaluru"
+  anchor: iisc
+  logo: /images/Indian_Institute_of_Science_logo.png
+  role: "Summer Research Fellow"
+  dates: "May 2023 – Jul 2023"
+  badge: "sEMG Decomposition & Motor Recruitment Analysis"
+  work:
+    - "Collected and analyzed <strong>single-channel sEMG</strong> during hand-reaching tasks to extract muscle-activation patterns using signal processing and ICA."
+    - "Modeled sEMG signals to study <strong>motor-unit recruitment</strong> during voluntary contraction."

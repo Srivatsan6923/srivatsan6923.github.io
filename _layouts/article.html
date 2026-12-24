@@ -1,0 +1,93 @@
+---
+layout: default
+---
+{% comment %}
+Long-form research note. Front matter: see _templates/article.md.
+Sections after the body come from front matter: reproducibility, references, related links,
+and related notes (same category). The table of contents is built from h2/h3 by site.js.
+{% endcomment %}
+{% assign cat = site.data.writing.categories | where: "key", page.category | first %}
+<article class="article pillar--{{ cat.pillar | default: 'none' }}">
+  <header class="article__head">
+    <div class="container container--article">
+      <a class="back-link" href="/notes/">&larr; Research notes</a>
+      <div class="article__kicker">{% include category-tag.html key=page.category %}</div>
+      <h1 class="article__title">{{ page.title }}</h1>
+      {% if page.subtitle %}<p class="article__dek">{{ page.subtitle }}</p>{% endif %}
+      <p class="article__meta">
+        <span>{{ site.author.name | default: "Srivatsan Sarvesan" }}</span>
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+        {% if page.updated %}<span>Updated <time datetime="{{ page.updated | date_to_xmlschema }}">{{ page.updated | date: "%B %-d, %Y" }}</time></span>{% endif %}
+        <span>{% include reading-time.html doc=page %}</span>
+      </p>
+      {% if page.tags.size > 0 %}<p class="chips">{% for t in page.tags %}<span class="chip">{{ t }}</span>{% endfor %}</p>{% endif %}
+    </div>
+  </header>
+
+  <div class="container container--article article__grid">
+    <aside class="article__toc" aria-label="On this page" data-toc hidden>
+      <details open>
+        <summary>On this page</summary>
+        <nav><ol></ol></nav>
+      </details>
+    </aside>
+
+    <div class="article__main">
+      {% if page.abstract %}<div class="article__abstract"><h2 class="visually-hidden">Abstract</h2>{{ page.abstract | markdownify }}</div>{% endif %}
+
+      <div class="prose article__body">
+        {{ content }}
+      </div>
+
+      {% assign rep = page.reproducibility %}
+      {% if rep %}
+      <section class="article__box" aria-labelledby="repro">
+        <h2 id="repro">Reproducibility</h2>
+        <dl>
+          {% if rep.code %}<div><dt>Code</dt><dd>{% if rep.code contains "://" %}<a href="{{ rep.code }}">{{ rep.code | remove: "https://" }}</a>{% else %}{{ rep.code | markdownify | remove: '<p>' | remove: '</p>' }}{% endif %}</dd></div>{% endif %}
+          {% if rep.data %}<div><dt>Data</dt><dd>{{ rep.data | markdownify | remove: '<p>' | remove: '</p>' }}</dd></div>{% endif %}
+          {% if rep.hardware %}<div><dt>Hardware</dt><dd>{{ rep.hardware | markdownify | remove: '<p>' | remove: '</p>' }}</dd></div>{% endif %}
+          {% if rep.software %}<div><dt>Software</dt><dd>{{ rep.software | markdownify | remove: '<p>' | remove: '</p>' }}</dd></div>{% endif %}
+          {% if rep.commands %}<div><dt>Run</dt><dd><code>{{ rep.commands }}</code></dd></div>{% endif %}
+        </dl>
+      </section>
+      {% endif %}
+
+      {% if page.references.size > 0 %}
+      <section class="article__refs" aria-labelledby="references">
+        <h2 id="references">References</h2>
+        <ol>
+          {% for r in page.references %}
+          <li id="ref-{{ r.id }}">{{ r.text | markdownify | remove: '<p>' | remove: '</p>' }}{% if r.url %} <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.url | remove: "https://" | truncate: 48 }}</a>{% endif %}</li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      {% if page.related.size > 0 %}
+      <section class="article__related" aria-labelledby="related-work">
+        <h2 id="related-work">Related work</h2>
+        <ul class="link-list">{% for l in page.related %}<li><a href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% assign more = site.blogs | where: "category", page.category | sort: "date" | reverse %}
+      {% assign shown = 0 %}
+      {% capture more_html %}{% for n in more %}{% if n.url != page.url and shown < 3 %}{% assign shown = shown | plus: 1 %}
+        <li><a href="{{ n.external_url | default: n.url }}">{{ n.title }}</a><span>{{ n.date | date: "%b %Y" }} · {% include reading-time.html doc=n %}</span></li>{% endif %}{% endfor %}{% endcapture %}
+      {% if shown > 0 %}
+      <section class="article__more" aria-labelledby="more-notes">
+        <h2 id="more-notes">More in {{ cat.label }}</h2>
+        <ul class="note-list">{{ more_html }}</ul>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</article>
+
+{% if page.math %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.querySelector('.article__body'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+{% endif %}

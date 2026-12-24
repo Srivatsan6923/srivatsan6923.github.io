@@ -1,0 +1,35 @@
+---
+layout: page
+title: "Open Source"
+permalink: /open-source/
+eyebrow: "Open source contributions"
+lede: "What I found and fixed in the training, compiler, reinforcement-learning and serving stacks I work with."
+description: "Srivatsan Sarvesan's upstream contributions to NVIDIA Megatron-LM, OpenXLA, NVIDIA NeMo RL and SGLang, with technical case studies."
+---
+{% assign os = site.data.open_source %}
+{% assign n_landed = os | where_exp: "c", "c.status != 'review'" | size %}{% assign n_open = os | where: "status", "review" | size %}
+{% assign repos = os | group_by: "repo" %}
+<div class="panel panel--oss">
+  <dl class="tally">
+    <div class="pr--merged"><dt>Landed upstream</dt><dd>{{ n_landed }}</dd></div>
+    <div class="pr--review"><dt>Under review</dt><dd>{{ n_open }}</dd></div>
+    <div><dt>Repositories</dt><dd>{{ repos | size }}</dd></div>
+  </dl>
+  {% for r in repos %}{% assign last = r.items | last %}{% assign u = last.url | split: "/" %}
+  <section class="repo">
+    <div class="repo__head">
+      {% include octicon.html name="repo" %}
+      <div><h2><a href="https://github.com/{{ u[3] }}/{{ u[4] }}" target="_blank" rel="noopener">{{ u[3] }} / {{ u[4] }}</a></h2><p>{{ last.area }}</p></div>
+      <span>{{ r.items | size }} contribution{% if r.items.size > 1 %}s{% endif %}</span>
+    </div>
+    {% for c in r.items %}{% include oss-item.html item=c %}{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+
+<h2 class="section__title section__title--sm">Public research code</h2>
+<ul class="repo-list">
+  {% for p in site.data.projects %}{% if p.code %}
+  <li><a href="{{ p.code }}" target="_blank" rel="noopener">{{ p.code | remove: "https://github.com/" }}</a><span>{{ p.title }}</span></li>
+  {% endif %}{% endfor %}
+</ul>

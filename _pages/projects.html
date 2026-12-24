@@ -1,0 +1,42 @@
+---
+description: "Projects by Srivatsan Sarvesan: GPU inference kernels, attention-backend benchmarking, agent fault recovery, surgical video QA, medical imaging, robotics and on-device AI."
+layout: page
+title: "Projects"
+permalink: /projects/
+eyebrow: "Projects"
+lede: "Research projects, challenge entries and engineering work, with code where it is public. Each entry states its main result."
+---
+{% assign featured = site.data.projects | where: "featured", true %}
+{% assign earlier = site.data.projects | where_exp: "p", "p.featured != true" %}
+
+<div class="gbar" hidden>
+  <div class="filter" role="group" aria-label="Filter projects by research area" hidden>
+    <button type="button" class="filter__btn" aria-pressed="true" data-filter="all">{% include pillar-icon.html key="all" %}All<span class="n">{{ site.data.projects | size }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "systems" | size %}<button type="button" class="filter__btn area--systems" aria-pressed="false" data-filter="systems">{% include pillar-icon.html key="systems" %}ML Systems<span class="n">{{ n }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "post" | size %}<button type="button" class="filter__btn area--post" aria-pressed="false" data-filter="post">{% include pillar-icon.html key="post" %}Post-Training<span class="n">{{ n }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "agents" | size %}<button type="button" class="filter__btn area--agents" aria-pressed="false" data-filter="agents">{% include pillar-icon.html key="agents" %}Agents &amp; Evaluation<span class="n">{{ n }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "multimodal" | size %}<button type="button" class="filter__btn area--multimodal" aria-pressed="false" data-filter="multimodal">{% include pillar-icon.html key="multimodal" %}Multimodal &amp; Vision<span class="n">{{ n }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "robotics" | size %}<button type="button" class="filter__btn area--robotics" aria-pressed="false" data-filter="robotics">{% include pillar-icon.html key="robotics" %}Robotics<span class="n">{{ n }}</span></button>
+    {% assign n = site.data.projects | where: "pillar", "signal" | size %}<button type="button" class="filter__btn area--signal" aria-pressed="false" data-filter="signal">{% include pillar-icon.html key="signal" %}Signal Processing<span class="n">{{ n }}</span></button>
+  </div>
+  <div class="view" role="group" aria-label="Layout">
+    <button type="button" aria-pressed="true" data-view="gallery" aria-label="Gallery view" title="Gallery view">{% include pillar-icon.html key="grid" %}</button>
+    <button type="button" aria-pressed="false" data-view="list" aria-label="List view" title="List view">{% include pillar-icon.html key="list" %}</button>
+  </div>
+</div>
+
+<div class="gallery">
+  <section class="gsec">
+    <h2 class="gsec__h">Recent work<span>2026</span></h2>
+    <div class="pcs" data-filterable>
+      {% for p in featured %}{% include project-card.html item=p %}{% endfor %}
+    </div>
+  </section>
+  <section class="gsec">
+    <h2 class="gsec__h">Earlier research<span>2023–2025</span></h2>
+    <div class="pcs" data-filterable>
+      {% for p in earlier %}{% include project-card.html item=p %}{% endfor %}
+    </div>
+  </section>
+</div>
+{% include zoom.html %}

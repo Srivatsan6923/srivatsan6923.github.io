@@ -1,0 +1,96 @@
+{% comment %}
+Title, description, canonical URL, social previews and structured data for every page.
+Description: page.description → page.abstract → the project's summary in _data/projects.yml → site description.
+Preview image: page.image → the project's image → the site default (portrait).
+{% endcomment %}
+{% assign proj = site.data.projects | where: "url", page.url | first %}
+{% if page.url == '/' %}{% assign seo_title = site.title | append: ' · ' | append: site.data.home.profile.tagline %}
+{% elsif page.title %}{% assign seo_title = page.title | append: ' · ' | append: site.title %}
+{% else %}{% assign seo_title = site.title %}{% endif %}
+{% assign seo_title = seo_title | strip_html | strip_newlines | escape_once %}
+
+{% assign seo_desc = page.description | default: page.abstract | default: proj.desc | default: site.description %}
+{% assign seo_desc = seo_desc | markdownify | strip_html | strip_newlines | strip | truncate: 300 | escape_once %}
+
+{% assign canonical = page.url | replace: "/index.html", "/" | prepend: site.url %}
+{% if page.url == '/index.html' or page.url == '/' %}{% assign canonical = site.url | append: '/' %}{% endif %}
+
+{% assign seo_img = page.image | default: proj.image | default: '/images/portrait.jpg' %}
+{% unless seo_img contains '://' %}{% assign seo_img = seo_img | prepend: site.url %}{% endunless %}
+{% if page.image or proj.image %}{% assign card = 'summary_large_image' %}{% else %}{% assign card = 'summary' %}{% endif %}
+
+{% if page.collection == 'blogs' %}{% assign og_type = 'article' %}{% elsif page.url == '/' %}{% assign og_type = 'profile' %}{% else %}{% assign og_type = 'website' %}{% endif %}
+
+<title>{{ seo_title }}</title>
+<meta name="description" content="{{ seo_desc }}">
+<meta name="author" content="{{ site.author.name }}">
+{% unless page.url == '/404.html' %}<link rel="canonical" href="{{ canonical }}">{% endunless %}
+{% if page.url == '/404.html' %}<meta name="robots" content="noindex">{% endif %}
+
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:title" content="{{ page.title | default: site.title | strip_html | escape_once }}">
+<meta property="og:description" content="{{ seo_desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ seo_img }}">
+<meta name="twitter:card" content="{{ card }}">
+<meta name="twitter:title" content="{{ page.title | default: site.title | strip_html | escape_once }}">
+<meta name="twitter:description" content="{{ seo_desc }}">
+<meta name="twitter:image" content="{{ seo_img }}">
+{% if og_type == 'article' %}
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+{% if page.updated %}<meta property="article:modified_time" content="{{ page.updated | date_to_xmlschema }}">{% endif %}
+<meta property="article:author" content="{{ site.url }}/">
+{% endif %}
+
+{% if page.url == '/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author.name | jsonify }},
+  "url": {{ site.url | append: '/' | jsonify }},
+  "image": {{ '/images/portrait.jpg' | prepend: site.url | jsonify }},
+  "description": {{ site.description | jsonify }},
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of California San Diego" },
+    { "@type": "CollegeOrUniversity", "name": "National Institute of Technology Tiruchirappalli" }
+  ],
+  "knowsAbout": ["Machine learning systems", "GPU kernels", "LLM inference", "Post-training", "AI agents", "Multimodal AI"],
+  "sameAs": [
+    "https://github.com/{{ site.author.github }}",
+    "https://www.linkedin.com/in/{{ site.author.linkedin }}",
+    {{ site.author.googlescholar | jsonify }},
+    "https://www.kaggle.com/{{ site.author.kaggle }}"
+  ]
+}
+</script>
+{% elsif page.collection == 'blogs' and page.layout == 'article' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": {{ page.title | jsonify }},
+  "description": {{ seo_desc | jsonify }},
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  "dateModified": {{ page.updated | default: page.date | date_to_xmlschema | jsonify }},
+  "image": {{ seo_img | jsonify }},
+  "url": {{ canonical | jsonify }},
+  "author": { "@type": "Person", "name": {{ site.author.name | jsonify }}, "url": {{ site.url | append: '/' | jsonify }} }
+}
+</script>
+{% elsif page.url != '/404.html' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ site.url | append: '/' | jsonify }} }{% if page.collection == 'projects' %},
+    { "@type": "ListItem", "position": 2, "name": "Projects", "item": {{ site.url | append: '/projects/' | jsonify }} },
+    { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify }}, "item": {{ canonical | jsonify }} }{% else %},
+    { "@type": "ListItem", "position": 2, "name": {{ page.title | default: site.title | jsonify }}, "item": {{ canonical | jsonify }} }{% endif %}
+  ]
+}
+</script>
+{% endif %}

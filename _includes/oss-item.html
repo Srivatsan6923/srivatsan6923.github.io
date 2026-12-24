@@ -1,0 +1,36 @@
+{% comment %} One upstream contribution on /open-source/. include oss-item.html item=c {% endcomment %}
+{% assign c = include.item %}{% assign num = c.link_label | remove: "PR " | remove: "commit " %}
+<article class="oss pr--{{ c.status }}" id="{{ c.anchor }}">
+  <div class="oss__head">
+    <span class="oss__status">{% include octicon.html name=c.status %}{% case c.status %}{% when "review" %}Open{% when "landed" %}Landed upstream{% else %}Merged{% endcase %}</span>
+    <span class="oss__num">{{ num }}</span>
+  </div>
+  <h3 class="oss__title">{{ c.title }}</h3>
+  <dl class="oss__facts">
+    <div><dt>Issue</dt><dd>{{ c.problem | markdownify | remove: '<p>' | remove: '</p>' }}</dd></div>
+    <div><dt>Fix</dt><dd>{{ c.fix | markdownify | remove: '<p>' | remove: '</p>' }}</dd></div>
+  </dl>
+  {% if c.case %}{% assign k = c.case %}
+  <details class="case"{% if c.status == "landed" %} open{% endif %}>
+    <summary>Technical details{% include octicon.html name="chevron" %}</summary>
+    <div class="case__body">
+      {% if k.root_cause %}
+      <section class="case__step"><h4>Root cause</h4><p>{{ k.root_cause | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+        {% if k.diagram %}<figure class="case__fig">{% include oss-diagram.html key=k.diagram %}</figure>{% endif %}
+      </section>{% endif %}
+      {% if k.code %}
+      <section class="case__step"><h4>Change</h4>
+        <pre class="case__code" tabindex="0" role="region" aria-label="Code change, {{ num }}" data-lang="{{ k.code_lang }}"><code>{{ k.code | xml_escape }}</code></pre>
+      </section>{% endif %}
+      {% if k.validation %}
+      <section class="case__step"><h4>Validation</h4>
+        <ul>{% for v in k.validation %}<li>{{ v | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ul>
+      </section>{% endif %}
+    </div>
+  </details>
+  {% endif %}
+  <div class="oss__foot">
+    {% if c.status == "landed" %}<span class="is-closed">{% include octicon.html name="closed" %}Original PR {{ num }}</span><span class="is-done">{% include octicon.html name="landed" %}{{ c.status_label | replace: "Landed on main via", "Landed via" }}</span>{% endif %}
+    <a href="{{ c.url }}" target="_blank" rel="noopener">View {% if c.status == "merged" %}commit{% else %}pull request{% endif %}<span class="visually-hidden"> {{ num }} on GitHub</span>{% include octicon.html name="arrow" %}</a>
+  </div>
+</article>

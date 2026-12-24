@@ -1,0 +1,77 @@
+{% comment %}
+Original line drawing for one research area, on a 440 x 260 field.
+  include schematic.html key="systems"            standalone figure
+  include schematic.html key="systems" raw=true   bare <g> for the combined plate (focus-plate.html)
+Classes (_sass/_figures.scss): d = ink line, d2 = quiet line, a = active path (blue), af = active fill,
+p = paper-filled shape, t = label. flow, wave and pulse move only while the drawing is active.
+{% endcomment %}
+{% case include.key %}
+{% when "systems" %}{% assign alt = "Inference on a GPU. Pages of the KV cache are read from memory into a grid of GPU tiles, which compute one row of a causal attention matrix. The next token is produced and its keys and values are appended to the cache." %}
+{% when "post" %}{% assign alt = "Post-training loop. A policy generates four rollouts. A verifier accepts two and rejects two, each gets a reward, and the rewards update the policy." %}
+{% when "agents" %}{% assign alt = "Agent run with recovery. A plan calls three tools, then decides and acts. One tool call fails. Only that call and the two steps that used its result are run again, using the event log." %}
+{% when "multimodal" %}{% assign alt = "Vision-language model. Video frames are cut into patches, turned into tokens and encoded. One phrase of the answer points back to a region of the frame and an interval on the timeline." %}
+{% endcase %}
+{% unless include.raw %}<svg class="sch" viewBox="-4 -2 448 266" role="img" aria-label="{{ alt }}">{% endunless %}
+<g class="sch__g">
+{% case include.key %}
+{% when "systems" %}
+  <text class="t" x="0" y="14">memory</text><text class="t" x="128" y="14">GPU tiles</text><text class="t" x="276" y="14">attention</text>
+  {% for r in (0..6) %}{% for c in (0..3) %}{% assign k = r | times: 4 | plus: c %}<rect class="{% case k %}{% when 2 or 5 or 11 or 14 or 20 or 23 %}af{% else %}p{% endcase %}" x="{{ c | times: 17 }}" y="{{ r | times: 18 | plus: 28 }}" width="14" height="13"/>{% endfor %}{% endfor %}
+  {% for r in (0..6) %}<path class="{% if r == 0 or r == 1 or r == 2 or r == 3 or r == 5 %}a flow{% else %}d2{% endif %}" d="M70 {{ r | times: 18 | plus: 34 }}H122"/>{% endfor %}
+  {% for r in (0..5) %}{% for c in (0..5) %}<rect class="p wave w{{ r | plus: c }}" x="{{ c | times: 20 | plus: 128 }}" y="{{ r | times: 20 | plus: 28 }}" width="17" height="17"/>{% endfor %}{% endfor %}
+  <path class="d" d="M250 87h18M263 82l5 5-5 5"/>
+  {% for r in (0..7) %}{% for c in (0..7) %}{% if c <= r %}<rect class="{% if r == 7 %}af{% else %}p{% endif %}"{% if r == 7 %} style="opacity:{% case c %}{% when 0 %}.25{% when 1 %}.15{% when 2 %}.7{% when 3 %}.2{% when 4 %}.35{% when 5 %}.9{% when 6 %}.5{% else %}1{% endcase %}"{% endif %} x="{{ c | times: 15 | plus: 276 }}" y="{{ r | times: 15 | plus: 28 }}" width="12" height="12"/>{% else %}<path class="d2" d="M{{ c | times: 15 | plus: 281 }} {{ r | times: 15 | plus: 34 }}h2"/>{% endif %}{% endfor %}{% endfor %}
+  <path class="a flow" d="M387 151V190"/><path class="a" d="M383 186l4 5 4-5"/>
+  {% for c in (0..12) %}<rect class="{% if c == 12 %}af pulse{% else %}p{% endif %}" x="{{ c | times: 21 | plus: 128 }}" y="194" width="18" height="18"/>{% endfor %}
+  <text class="t" x="66" y="208">tokens</text>
+  <path class="a flow" d="M389 216V238H32V162"/><path class="a" d="M28 166l4-5 4 5"/>
+  <text class="t t--on" x="128" y="256">append K, V</text>
+{% when "post" %}
+  <text class="t" x="130" y="14">rollouts</text><text class="t" x="280" y="14">verify</text><text class="t" x="348" y="14">reward</text>
+  <rect class="p" x="0" y="84" width="72" height="56"/><path class="d2" d="M10 122h52M10 128h52M10 134h52"/><text class="t t--in" x="36" y="108" text-anchor="middle">policy</text>
+  {% for r in (0..3) %}{% assign y = r | times: 50 | plus: 40 %}{% if r == 0 or r == 2 %}{% assign ok = true %}{% else %}{% assign ok = false %}{% endif %}
+  <path class="{% if ok %}a flow{% else %}d2{% endif %}" d="M72 112C104 112 98 {{ y }} 130 {{ y }}H276"/>
+  {% for c in (0..5) %}<circle class="{% if ok %}pa{% else %}p{% endif %}" cx="{{ c | times: 25 | plus: 136 }}" cy="{{ y }}" r="4.5"/>{% endfor %}
+  {% if ok %}<path class="a" d="M294 {{ y }}l6 6 11-12"/>{% else %}<path class="d" d="M297 {{ y | minus: 5 }}l10 10M307 {{ y | minus: 5 }}l-10 10"/>{% endif %}
+  <rect class="{% if ok %}af pulse{% else %}p{% endif %}" x="348" y="{{ y | minus: 6 }}" width="{% case r %}{% when 0 %}84{% when 1 %}14{% when 2 %}58{% else %}8{% endcase %}" height="12"/>{% endfor %}
+  <path class="d" d="M280 24h44v182h-44z"/>
+  <path class="a flow" d="M390 210V238H36V146"/><path class="a" d="M32 150l4-5 4 5"/>
+  <text class="t t--on" x="128" y="256">policy update</text>
+{% when "agents" %}
+  <path class="hatch" d="M100 60H172L212 60H404V96H212L172 96H100z"/>
+  <path class="d" d="M60 78h40M60 78C82 78 78 30 100 30M60 78C82 78 78 126 100 126M172 30C196 30 190 78 212 78M172 126C196 126 190 78 212 78"/>
+  <path class="d dash" d="M172 78h40M284 78h48"/>
+  <rect class="p" x="0" y="64" width="60" height="28"/><text class="t t--in" x="30" y="82" text-anchor="middle">plan</text>
+  <rect class="p" x="100" y="16" width="72" height="28"/><text class="t t--in" x="136" y="34" text-anchor="middle">tool</text>
+  <rect class="p dash" x="100" y="64" width="72" height="28"/><text class="t t--in" x="128" y="82" text-anchor="middle">tool</text><path class="d" d="M150 73l10 10M160 73l-10 10"/>
+  <rect class="p" x="100" y="112" width="72" height="28"/><text class="t t--in" x="136" y="130" text-anchor="middle">tool</text>
+  <rect class="p dash" x="212" y="64" width="72" height="28"/><text class="t t--in" x="248" y="82" text-anchor="middle">decide</text>
+  <rect class="p dash" x="332" y="64" width="72" height="28"/><text class="t t--in" x="368" y="82" text-anchor="middle">act</text>
+  <text class="t" x="212" y="52">affected steps</text>
+  <path class="a flow" d="M100 78C74 78 74 176 100 176M172 176h40M284 176h48"/>
+  <rect class="pa" x="100" y="162" width="72" height="28"/><text class="t t--on" x="136" y="180" text-anchor="middle">retry</text>
+  <rect class="pa" x="212" y="162" width="72" height="28"/><text class="t t--on" x="248" y="180" text-anchor="middle">decide</text>
+  <rect class="pa" x="332" y="162" width="72" height="28"/><text class="t t--on" x="368" y="180" text-anchor="middle">act</text>
+  <path class="d2" d="M0 224H404"/>{% for c in (0..14) %}<rect class="{% if c > 11 %}af pulse{% else %}p{% endif %}" x="{{ c | times: 28.1 }}" y="218" width="12" height="12"/>{% endfor %}
+  <path class="d2 dash" d="M136 190V216M248 190V216M368 190V216"/>
+  <text class="t" x="0" y="250">memory: every step, logged</text>
+{% when "multimodal" %}
+  <text class="t" x="0" y="14">frames</text><text class="t" x="154" y="14">tokens</text><text class="t" x="220" y="14">encoder</text><text class="t" x="330" y="14">answer</text>
+  <path class="p" d="M24 28h102v76H24z"/><path class="p" d="M16 36h102v76H16z"/><path class="p" d="M8 44h102v76H8z"/><path class="p" d="M0 52h102v76H0z"/>
+  <path class="d2" d="M17 52v76M34 52v76M51 52v76M68 52v76M85 52v76M0 71h102M0 90h102M0 109h102"/>
+  <path class="d" d="M0 116C22 98 34 120 52 104S84 84 102 96M60 84a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/>
+  <rect class="a" x="51" y="71" width="34" height="38"/>
+  {% for r in (0..8) %}<rect class="{% if r == 3 or r == 4 or r == 6 %}af{% else %}p{% endif %}" x="164" y="{{ r | times: 14 | plus: 28 }}" width="11" height="11"/>{% endfor %}
+  <path class="d" d="M134 90h20M149 85l5 5-5 5"/>
+  {% for r in (0..8) %}<path class="{% if r == 3 or r == 4 or r == 6 %}a flow{% else %}d2{% endif %}" d="M180 {{ r | times: 14 | plus: 34 }}L220 {{ r | times: 9 | plus: 54 }}"/>{% endfor %}
+  <path class="p" d="M220 28L292 52V128L220 152z"/><path class="d2" d="M238 34V146M256 40V140M274 46V134"/>
+  <path class="d" d="M296 90h22M313 85l5 5-5 5"/>
+  <path class="d" d="M330 52h96M330 72h74M330 112h84M330 132h40"/><path class="d" d="M330 92h30"/><path class="a thick" d="M366 92h58"/>
+  <path class="a flow" d="M424 98V178H68V113"/><path class="a" d="M64 117l4-5 4 5"/>
+  <text class="t t--on" x="190" y="194">where</text>
+  <path class="d" d="M0 222H430"/>{% for c in (0..30) %}<path class="d2" d="M{{ c | times: 14.3 }} 218v8"/>{% endfor %}
+  <rect class="af pulse" x="286" y="216" width="58" height="12"/><path class="a flow" d="M395 98V200H315V212"/><path class="a" d="M311 208l4 5 4-5"/>
+  <text class="t t--on" x="350" y="246">when</text><text class="t" x="0" y="246">video timeline</text>
+{% endcase %}
+</g>
+{% unless include.raw %}</svg>{% endunless %}

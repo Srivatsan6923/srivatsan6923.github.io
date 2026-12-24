@@ -1,0 +1,85 @@
+# Homepage and shared profile content. Social links come from `author:` in _config.yml.
+# Research areas: _data/research.yml. Open source: _data/open_source.yml.
+#
+# Markup inside strings: <strong> for emphasis; <img class="orglogo" ...> for an inline logo.
+resume_url: "/files/Srivatsan_Sarvesan_Resume.pdf"
+cv_url: "/files/Srivatsan_Sarvesan_CV.pdf"
+
+profile:
+  name: "Srivatsan Sarvesan"
+  photo: /images/portrait.jpg
+  statement: "I make AI models faster and more reliable, from GPU kernels and LLM serving to post-training and agents."
+  facts:
+    - "M.S. in ECE, UC San Diego"
+    - "San Diego, CA"
+  tagline: "ML Systems · Post-Training · Reliable AI"
+  affiliation: "M.S. ECE (Machine Learning &amp; Data Science), UC San Diego"
+  location: "San Diego, CA"
+
+# Homepage "About": one large line, then a short paragraph. Affiliations come from _data/education.yml.
+about_lead: "My research focuses on efficient and reliable foundation models."
+bio:
+  - >
+    I completed my M.S. at UC San Diego in December 2026, where I work with
+    <a href="https://pengtaoxie.github.io/" target="_blank" rel="noopener">Prof. Pengtao Xie</a> on agent memory
+    and evaluation. Earlier, at IIT Madras and NIT Tiruchirappalli, I worked on medical imaging and computer vision.
+
+# Homepage "Selected work". flagship: each project with its original figure (images/work/).
+# Titles must match _data/projects.yml.
+flagship:
+  # Figures are the originals from each report or repository. Captions say what was measured.
+  - title: "Does the Fastest Attention Kernel Survive a Change of GPU?"
+    finding: "The clear winner changed in 42% of matched prefill comparisons between Ampere, Ada and Hopper GPUs."
+    text: "That is 27 of 64, and 23 of those involve the H100. Decode winners mostly held: 29 of 289 changed."
+    image: /images/work/kernel-portability.svg
+    w: 504
+    h: 202
+    alt: "Two charts. Left: the clear winner changed in 27 of 64 prefill comparisons and 29 of 289 decode comparisons. Right: cumulative cost of reusing one GPU's fastest kernel on another; most transfers stay within 10 percent of the best."
+    caption: "Left: how often the clear winner changed, among all kernels (native) or only shared ones (common). Right: slowdown from keeping one GPU's choice on another."
+  - title: "Optimizing Muse Spark Inference on H200"
+    finding: "One decoder layer went from 172.1 to 83.3 µs on a single H200."
+    text: "I wrote new attention, expert and projection kernels for an 816B mixture-of-experts model. On the full eight-GPU server the gain was smaller: the change the challenge scored, a KV-cache setting, gave 1.022×."
+    image: /images/work/muse-attention.svg
+    w: 540
+    h: 249
+    alt: "Bar chart of attention speedup over FlashAttention-3 for twelve shapes on one H200, from 1.55 to 2.99 times, with the time in microseconds before and after."
+    caption: "Attention speedup over FlashAttention-3 for all twelve shapes I timed, on one H200."
+  - title: "CONE: Selective Recovery in LLM Multi-Agent Systems"
+    finding: "With 24 workers, recovery takes 628 tokens, against 3,692 for the strongest baseline."
+    text: "When one agent fails, restarting the run does not undo a payment it already made. Given the faulty step, CONE re-runs only what that step affected and refunds the wrong payment."
+    image: /images/work/cone-workers.svg
+    w: 447
+    h: 255
+    alt: "Line chart of tokens per recovery for 3 to 24 workers. At 24 workers, checkpoint plus saga uses 3,692 tokens and CONE 628; full restart uses the most."
+    caption: "Tokens per recovery as the workflow gets wider."
+  - title: "SurgLedger-C2F: Long-Horizon Surgical Video QA"
+    finding: "A second look at a short window raised timing accuracy by 11.1 points at the 5-second tolerance."
+    text: "Qwen3-VL-8B with LoRA answers questions about surgeries that run for hours. The second look barely changes accuracy at coarser tolerances."
+    image: /images/work/surgledger-reread.svg
+    w: 346
+    h: 176
+    alt: "Two charts on held-out time questions. Left: distribution of timing error with one pass and with the re-read. Right: accuracy rises 11.1 points at 5 seconds, and changes by 1.4 points or less at 1, 2 and 5 minutes."
+    caption: "Time questions on held-out videos: timing error, and accuracy change from the second look."
+
+# Homepage "Research Focus": strongest public result per area.
+area_best:
+  systems: { text: "Muse Spark decode layers 1.73× faster on average, on one H200", url: "/projects/muse-spark-h200/" }
+  post: { text: "Surgical classifier distilled and quantized from 344 to 22 MB, at 98.2% of its teacher's accuracy", url: "/experience/#mirl" }
+  agents: { text: "708 of 708 injected failures repaired, given the faulty step", url: "/projects/#cone" }
+  multimodal: { text: "8th place, MICCAI 2026 ORena FOCUS Challenge (PROCEDURE track)", url: "/projects/#surgledger" }
+
+# News is accepted or published papers only. Merges, jobs and awards have their own sections.
+# kind picks the icon in _includes/kind-icon.html: accepted, paper (also used by awards: result, lab, degree, award).
+news:
+  - { date: "Dec 2026", kind: accepted, title: "AAAI 2027 · Evaluation for AI Scientists workshop", body: "Passing the Null Is Not Enough accepted as a poster. First author." }
+  - { date: "Dec 2026", kind: accepted, title: "AAAI 2027 · W3PHIAI workshop", body: "Phantom Claims accepted as a long presentation." }
+  - { date: "Mar 2026", kind: paper, title: "Engineering Applications of Artificial Intelligence", body: "Paper on retinal vessel and FAZ segmentation published." }
+  - { date: "Feb 2026", kind: paper, title: "Industrial Computed Tomography conference", body: "Paper on spatter defects in metal additive manufacturing published." }
+  - { date: "Aug 2025", kind: paper, title: "Scientific Reports", body: "First-author paper on flexible patch antennas published." }
+  - { date: "Apr 2025", kind: paper, title: "IEEE Latin America Transactions", body: "Dense-PMSFNet published." }
+
+awards:
+  - { year: "2026", kind: result, title: "Best Healthcare Hack<br>MLH Best Use of ElevenLabs", org: "HARD Hack · UC San Diego", note: "For DRISHTI, built by a team of four." }
+  - { year: "2024", kind: award, title: "IEEE AP-S Undergraduate Summer Research Scholarship", org: "IEEE Antennas and Propagation Society", note: "Selected from 79 applicants worldwide." }
+  - { year: "2024", kind: degree, title: "Research Scholarship", org: "Dr. Ram &amp; Thaila Ramanujam Foundation", note: "For multimodal Alzheimer's diagnosis." }
+  - { year: "2023", kind: lab, title: "Summer Research Fellowship", org: "Indian Academy of Sciences", note: "Selected from 5,000+ applicants." }

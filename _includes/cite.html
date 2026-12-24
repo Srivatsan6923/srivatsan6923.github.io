@@ -1,0 +1,1 @@
+{% comment %}In-text citation: include cite.html id="key" → [n], numbered by order in front-matter `references`.{% endcomment %}{% assign _n = 0 %}{% for r in page.references %}{% if r.id == include.id %}{% assign _n = forloop.index %}{% endif %}{% endfor %}<a class="cite" href="#ref-{{ include.id }}" aria-label="Reference {{ _n }}">[{{ _n }}]</a>

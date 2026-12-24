@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <p class="site-footer__name">{{ site.title }}</p>
+      <p class="site-footer__meta">{{ site.data.home.profile.statement }}</p>
+    </div>
+    {% include contact-links.html class="site-footer__links" %}
+    <p class="site-footer__meta site-footer__copy">&copy; {{ site.time | date: '%Y' }} {{ site.title }} · Updated {{ site.time | date: '%b %Y' }} · Built with <a href="https://jekyllrb.com" rel="noopener">Jekyll</a></p>
+  </div>
+</footer>

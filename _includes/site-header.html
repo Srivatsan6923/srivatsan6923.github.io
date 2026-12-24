@@ -1,0 +1,25 @@
+{% comment %}Site header: name, primary navigation, theme toggle. On narrow screens the
+nav collapses behind a menu button (assets/js/site.js); without JS it wraps instead.{% endcomment %}
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__name" href="/">{{ site.title }}</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle__bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Primary">
+      <ul>
+        {% for link in site.data.navigation.main %}
+          {% assign current = false %}
+          {% if page.url contains link.url %}{% assign current = true %}{% endif %}
+          {% if link.url == '/notes/' and page.collection == 'blogs' %}{% assign current = true %}{% endif %}
+          {% if link.url == '/experience/' and page.collection == 'teaching' %}{% assign current = true %}{% endif %}
+          <li><a href="{{ link.url }}"{% if current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between light and dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>

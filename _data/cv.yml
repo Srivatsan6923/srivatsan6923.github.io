@@ -1,0 +1,11 @@
+# Written by editorial/tools/cv_preview.py from the PDFs in files/. Do not edit by hand.
+resume:
+  file: /files/Srivatsan_Sarvesan_Resume.pdf
+  preview: /images/cv/resume.webp
+  pages: 1
+  updated: "December 2026"
+cv:
+  file: /files/Srivatsan_Sarvesan_CV.pdf
+  preview: /images/cv/cv.webp
+  pages: 3
+  updated: "December 2026"

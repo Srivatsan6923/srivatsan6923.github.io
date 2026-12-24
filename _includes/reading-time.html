@@ -1,0 +1,2 @@
+{% comment %}Reading time from the actual text: native notes count their rendered body;
+notes that point to a hosted report carry `words`, counted from that report. 230 words/min.{% endcomment %}{% assign _d = include.doc %}{% if _d.words %}{% assign _w = _d.words %}{% else %}{% assign _w = _d.content | strip_html | number_of_words %}{% endif %}{% assign _m = _w | divided_by: 230.0 | ceil %}{% if _m < 1 %}{% assign _m = 1 %}{% endif %}{{ _m }} min read

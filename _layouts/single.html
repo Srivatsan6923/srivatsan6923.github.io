@@ -1,0 +1,46 @@
+---
+layout: default
+---
+{% comment %}
+Detail page for collection items (project write-ups, blog posts, teaching).
+Older project write-ups carry their own inline formatting; `.prose--legacy`
+normalises it to the site's type scale.
+{% endcomment %}
+{% case page.collection %}
+  {% when 'projects' %}{% assign back_url = '/projects/' %}{% assign back = 'Projects' %}
+  {% when 'blogs' %}{% assign back_url = '/notes/' %}{% assign back = 'Research notes' %}
+  {% when 'teaching' %}{% assign back_url = '/experience/#teaching' %}{% assign back = 'Teaching' %}
+  {% else %}{% assign back_url = '/' %}{% assign back = 'Home' %}
+{% endcase %}
+{% assign proj = site.data.projects | where: "url", page.url | first %}
+<article class="detail" itemscope itemtype="https://schema.org/CreativeWork">
+  <header class="page-head page-head--detail">
+    <div class="container container--prose">
+      <a class="back-link" href="{{ back_url }}">&larr; {{ back }}</a>
+      {% if proj.pillar %}{% include pillar-tag.html key=proj.pillar %}{% endif %}
+      <h1 class="page-head__title page-head__title--detail" itemprop="headline">{{ page.title }}</h1>
+      {% if page.collection == 'blogs' and page.date %}
+        <p class="page-head__meta">{{ page.date | date: "%B %-d, %Y" }}{% if page.read_time %} · {{ page.read_time }}{% endif %}</p>
+      {% elsif proj.meta %}
+        <p class="page-head__meta">{{ proj.meta }}</p>
+      {% endif %}
+      {% if proj.stat %}
+        <p class="detail__stat"><span class="stat-value">{{ proj.stat }}</span> <span class="stat-note">{{ proj.stat_note }}</span></p>
+      {% endif %}
+      {% if proj.code or proj.paper or proj.video %}
+        <p class="link-row">
+          {% if proj.code %}<a href="{{ proj.code }}" target="_blank" rel="noopener">Code</a>{% endif %}
+          {% if proj.paper %}<a href="{{ proj.paper }}" target="_blank" rel="noopener">Paper</a>{% endif %}
+          {% if proj.video %}<a href="{{ proj.video }}" target="_blank" rel="noopener">Video</a>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </header>
+  <div class="container container--prose">
+    {% if proj.glance %}{% include project-glance.html g=proj.glance %}{% endif %}
+    <div class="prose{% if page.collection == 'projects' %} prose--legacy{% endif %}" itemprop="text">
+      {{ content }}
+    </div>
+    <p class="detail__foot"><a class="back-link" href="{{ back_url }}">&larr; All {{ back | downcase }}</a></p>
+  </div>
+</article>

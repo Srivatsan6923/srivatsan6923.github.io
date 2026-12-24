@@ -1,0 +1,1 @@
+{% assign _c = site.data.writing.categories | where: "key", include.key | first %}{% if _c %}<span class="pillar-tag pillar--{{ _c.pillar }}">{% if include.short %}{{ _c.short }}{% else %}{{ _c.label }}{% endif %}</span>{% endif %}

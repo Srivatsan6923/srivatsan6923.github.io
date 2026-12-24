@@ -1,0 +1,109 @@
+# Upstream contributions. Verified against GitHub (gh) and the notes in D:\OpenSource.
+# status: merged | landed | review
+#   landed = the commit reached main inside another PR; never call it "merged"
+# Keep it short: what was wrong, what I changed, how it was checked. No dates, no reviewer names.
+- anchor: megatron-mtp
+  repo: "NVIDIA / Megatron-LM"
+  area: "Distributed training"
+  categories: [distributed]
+  title: "Fix MTP gradients through the zigzag context-parallel roll"
+  status: landed
+  status_label: "Landed on main via #9599"
+  url: "https://github.com/NVIDIA/Megatron-LM/pull/9708"
+  link_label: "PR #9708"
+  problem: >
+    Under zigzag context parallelism, multi-token prediction moved boundary tokens between ranks but never
+    sent their gradients back, so a few rows per rank silently stopped learning from the MTP loss.
+  fix: >
+    Wrapped the boundary exchange in an autograd function whose backward returns gradients to the owning rank,
+    and fixed a unit test that expected the wrong gradient. NVIDIA included the commit in a larger change, #9599,
+    which merged; my own PR was then closed.
+  case:
+    root_cause: >
+      The exchange used a raw `batch_isend_irecv`, so received tokens had no autograd history.
+    diagram: zigzag
+    code_lang: python
+    code: |
+      class _ExchangeCPRollBoundaries(torch.autograd.Function):
+          @staticmethod
+          def backward(ctx, grad_first, grad_second):
+              # Same exchange in reverse: gradients go back to the owning rank.
+              grad_first_boundary, grad_second_boundary = exchange_neighbor_tokens(
+                  (grad_first, grad_second), ctx.cp_group, (1, -1))
+              ...
+    validation:
+      - "New unit tests fail on main and pass with the fix (4× H100)."
+      - "End to end, embedding gradients match a single-rank reference bitwise in 20 of 20 configurations."
+
+- anchor: xla-alias
+  repo: "OpenXLA / xla"
+  area: "ML compiler"
+  categories: [compilers]
+  title: "Fix special-case copies for a value repeated at several aliased outputs"
+  status: merged
+  status_label: "Merged"
+  url: "https://github.com/openxla/xla/commit/c1d52202d8"
+  link_label: "commit c1d52202d8"
+  problem: >
+    JAX functions with donated buffers returned wrong values on GPU when one value was returned at three or
+    more aliased outputs (jax-ml/jax#39625).
+  fix: >
+    Traced it to XLA's copy insertion, which left two aliased outputs sharing one buffer. A three-line fix to
+    its bookkeeping, plus regression tests.
+  case:
+    root_cause: >
+      `ComputeSpecialCaseCopies` never updated `seen` after a copy, so a third repeat copied the wrong index.
+    diagram: aliasing
+    code_lang: cpp
+    code: |
+      add_index_to_copy(root, other_index);
+      seen[buffers_at_index[0]] = index;  // index now owns the buffer
+    validation:
+      - "New test fails on main and passes with the fix; full copy_insertion_test suite passes (142/142)."
+
+- anchor: nemo-rl-nll
+  repo: "NVIDIA NeMo / RL"
+  area: "Reinforcement learning"
+  categories: [rl]
+  title: "Pass rewards to the loss for the positive-example NLL"
+  status: review
+  status_label: "Under review"
+  url: "https://github.com/NVIDIA-NeMo/RL/pull/5535"
+  link_label: "PR #5535"
+  problem: >
+    In the SingleController GRPO path, the positive-example NLL term was always zero: rewards never reached the loss.
+  fix: >
+    Pass the shaped per-sample reward to the loss when the term is enabled.
+  case:
+    validation:
+      - "Unit tests reproduce the golden loss value; main gives 0."
+      - "2-GPU run: the NLL term is now non-zero whenever a step has a correct sample, and stays 0 on main."
+
+- anchor: xla-cpu-broadcast
+  repo: "OpenXLA / xla"
+  area: "ML compiler · collectives"
+  categories: [compilers, distributed]
+  title: "Add collective-broadcast support to XLA:CPU"
+  status: review
+  status_label: "Under review"
+  url: "https://github.com/openxla/xla/pull/53966"
+  link_label: "PR #53966"
+  problem: >
+    `collective-broadcast` failed to compile on CPU, so SPMD programs using it (e.g. `jax.lax.pbroadcast`)
+    couldn't run there.
+  fix: >
+    Added a CPU thunk for the op and broadcast in the in-process communicator, with execution tests.
+
+- anchor: sglang-decode-tests
+  repo: "SGLang"
+  area: "LLM serving · Triton kernels"
+  categories: [inference, gpu]
+  title: "Test paged KV and mixed split counts in Triton decode attention"
+  status: review
+  status_label: "Under review"
+  url: "https://github.com/sgl-project/sglang/pull/54384"
+  link_label: "PR #54384"
+  problem: >
+    The Triton decode-attention tests never exercised paged KV caches, per-request split counts, sinks or logit caps.
+  fix: >
+    Extended the reference implementation and added tests for these cases; they catch a broken kernel call.

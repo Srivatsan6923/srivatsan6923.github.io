@@ -1,0 +1,88 @@
+---
+layout: page
+title: "Research"
+permalink: /research/
+eyebrow: "Research agenda"
+description: "Research of Srivatsan Sarvesan: ML systems and AI infrastructure, foundation models and post-training, agentic AI and evaluation, and multimodal AI and computer vision."
+---
+{% assign R = site.data.research %}
+
+<p class="statement">{{ R.statement }}</p>
+
+<nav class="dirs" aria-label="Research directions">
+  {% for a in R.pillars %}<a class="area--{{ a.key }}" href="#{{ a.key }}">{% include pillar-icon.html key=a.key %}{{ a.title }}</a>{% endfor %}
+</nav>
+
+<!-- ===================== RESEARCH ACROSS THE AI STACK ===================== -->
+<section class="stack-section" id="stack" aria-labelledby="h-stack">
+  <h2 id="h-stack" class="rp__h2">Research Across the AI Stack</h2>
+  <p class="section__lede">A conceptual map of where my work sits, from applications down to hardware. It shows breadth, not one system that every project shares.</p>
+  <ol class="stack" data-play>
+    {% for L in R.stack %}
+    {% assign ic = L.pillar %}{% if L.layer contains 'Infrastructure' %}{% assign ic = 'infra' %}{% endif %}
+    <li class="stack__layer area--{{ L.pillar }}">
+      <span class="stack__icon">{% include pillar-icon.html key=ic %}</span>
+      <h3 class="stack__name"><a href="#{{ L.pillar }}">{{ L.layer }}</a></h3>
+      <p class="stack__concepts">{{ L.concepts | join: ' · ' }}</p>
+      <p class="stack__projects">{% for p in L.projects %}<a href="{{ p.url }}">{{ p.label }}</a>{% endfor %}</p>
+      {% unless forloop.last %}<span class="stack__link" aria-hidden="true"><i></i>{{ R.stack[forloop.index].interface }}</span>{% endunless %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<!-- ===================== PILLARS ===================== -->
+{% for a in R.pillars %}
+<section class="rp area--{{ a.key }}" id="{{ a.key }}" aria-labelledby="h-{{ a.key }}">
+  <header class="rp__head">
+    <p class="pillar__label"><span class="pillar__num">{{ a.number }}</span>{{ a.label }}</p>
+    <h2 id="h-{{ a.key }}" class="rp__title">{{ a.title }}</h2>
+  </header>
+
+  <blockquote class="rq">
+    <p class="rq__label">Fundamental question</p>
+    <p class="rq__text">{{ a.question }}</p>
+  </blockquote>
+
+  <div class="rp__grid">
+    <div>
+      <h3 class="label">Problems I want to solve</h3>
+      <ol class="problems">{% for q in a.problems %}<li>{{ q }}</li>{% endfor %}</ol>
+      <h3 class="label">Technical expertise</h3>
+      <p class="rp__tools">{{ a.expertise | join: ' · ' }}</p>
+    </div>
+    <figure class="area__figure" data-play>{% include schematic.html key=a.key %}<figcaption>{{ a.figure }}</figcaption></figure>
+  </div>
+
+  <div class="rp__evidence">
+    {% include research-group.html work=a.work title="Selected contributions" %}
+  </div>
+</section>
+{% endfor %}
+
+<!-- ===================== OTHER + EMERGING ===================== -->
+<section class="rp pillar--signal" id="signal" aria-labelledby="h-signal">
+  <header class="rp__head">
+    <p class="pillar__label"><span class="pillar__num">+</span>Earlier work</p>
+    <h2 id="h-signal" class="rp__title">{{ R.other.title }}</h2>
+  </header>
+  <p class="rp__text">{{ R.other.text }}</p>
+  {% include research-group.html work=R.other.work all=true title="Papers and projects" %}
+</section>
+
+<section class="emerging-box" id="emerging" aria-labelledby="h-emerging">
+  <p class="emerging-box__flag">Exploratory · no published work yet</p>
+  <h2 id="h-emerging" class="rp__title">{{ R.emerging.title }}</h2>
+  <p class="rp__text">{{ R.emerging.text }}</p>
+  {% include research-group.html work=R.emerging.work all=true title="First projects" %}
+  <ul class="emerging-box__topics">
+    {% for t in R.emerging.topics %}
+    <li><h3>{{ t.title }}</h3><p>{{ t.question }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="rp-contact" aria-label="Contact">
+  <p>For research collaboration or questions about this work:</p>
+  {% include contact-links.html %}
+</section>

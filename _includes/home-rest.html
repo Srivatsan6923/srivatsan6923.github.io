@@ -1,0 +1,49 @@
+<section class="section" id="publications" aria-labelledby="h-pubs">
+  <div class="container"><div class="panel">
+    <div class="section__head"><h2 id="h-pubs" class="section__title">Publications</h2><a class="section__more" href="/publications/">All publications</a></div>
+    {% assign pubs = site.publications | sort: 'date' | reverse %}{% assign seen = '' %}
+    <ol class="bib">
+      {% for p in pubs %}{% if p.status != 'Under review' %}{% if p.year %}{% assign yr = p.year | append: '' %}{% else %}{% assign yr = p.date | date: "%Y" %}{% endif %}
+      <li{% if yr != seen %} class="bib__new"{% endif %}><span class="bib__y">{% if yr != seen %}{{ yr }}{% else %}<span class="visually-hidden">{{ yr }}</span>{% endif %}</span>
+        <div>
+          <a class="bib__t" href="/publications/#{{ p.anchor }}">{{ p.title }}</a>
+          <p class="bib__a">{{ p.authors | replace: 'S. Sarvesan', '<strong class="me">S. Sarvesan</strong>' }}</p>
+          <p class="bib__v"><em>{{ p.venue }}</em>{% if p.format %} · {{ p.format }}{% endif %}</p>
+        </div>
+        <div class="bib__s">{% if p.status contains 'accepted' %}<span class="is-ok">{% include octicon.html name="check" %}Accepted</span>{% else %}<span>{% include octicon.html name="book" %}{{ p.status }}</span>{% endif %}{% if p.paperurl %}<a href="{{ p.paperurl }}" target="_blank" rel="noopener">{% include octicon.html name="file" %}Paper<span class="visually-hidden">: {{ p.title }}</span></a>{% endif %}</div>
+      </li>{% assign seen = yr %}{% endif %}{% endfor %}
+    </ol>
+    {% assign wip = pubs | where: "status", "Under review" %}{% if wip.size > 0 %}
+    <h3 class="sub">Research in progress</h3>
+    <ol class="bib">{% for p in wip %}<li class="bib__new"><span class="bib__y">{{ p.date | date: "%Y" }}</span><div><a class="bib__t" href="/publications/#{{ p.anchor }}">{{ p.title }}</a><p class="bib__a">{{ p.authors | replace: 'S. Sarvesan', '<strong class="me">S. Sarvesan</strong>' }}</p></div><div class="bib__s"><span>{% include octicon.html name="clock" %}Under review</span></div></li>{% endfor %}</ol>{% endif %}
+  </div></div>
+</section>
+
+<section class="section" id="experience" aria-labelledby="h-exp">
+  <div class="container"><div class="panel">
+    <div class="section__head"><h2 id="h-exp" class="section__title">Experience</h2><a class="section__more" href="/experience/">Full experience</a></div>
+    {% for g in (1..2) %}
+    <h3 class="sub">{% if g == 1 %}Research{% else %}Industry{% endif %}</h3>
+    <ul class="jobs">
+      {% for x in site.data.experience %}{% assign is_ind = false %}{% if x.kind == 'industry' %}{% assign is_ind = true %}{% endif %}{% assign want = false %}{% if g == 2 %}{% assign want = true %}{% endif %}{% if is_ind == want %}
+      <li><img src="{{ x.logo | replace: "/UCSD.png", "/home/ucsd-seal.png" }}" alt="" width="48" height="48" loading="lazy"><div><a href="/experience/#{{ x.anchor }}">{{ x.org }}</a><p>{{ x.role }}</p><p class="jobs__f">{{ x.badge }}</p></div><span>{{ x.dates }}</span></li>{% endif %}{% endfor %}
+    </ul>
+    {% endfor %}
+  </div></div>
+</section>
+
+<section class="section" id="news" aria-label="News and honors">
+  <div class="container split split--even">
+    <div class="panel">
+      <div class="section__head"><h2 class="section__title">News</h2></div>
+      <ol class="log">{% for n in home.news limit: 6 %}<li class="k--{{ n.kind }}">{% include kind-icon.html kind=n.kind %}<div><p class="log__d">{{ n.date }}</p><p class="log__t">{{ n.title }}</p><p>{{ n.body }}</p></div></li>{% endfor %}</ol>
+      {% if home.news.size > 6 %}<details class="more"><summary>Earlier updates{% include octicon.html name="chevron" %}</summary>
+        <ol class="log">{% for n in home.news offset: 6 %}<li class="k--{{ n.kind }}">{% include kind-icon.html kind=n.kind %}<div><p class="log__d">{{ n.date }}</p><p class="log__t">{{ n.title }}</p><p>{{ n.body }}</p></div></li>{% endfor %}</ol>
+      </details>{% endif %}
+    </div>
+    <div class="panel">
+      <div class="section__head"><h2 class="section__title">Honors &amp; Awards</h2></div>
+      {% include honors.html %}
+    </div>
+  </div>
+</section>

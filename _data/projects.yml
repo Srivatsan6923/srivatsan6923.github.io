@@ -1,0 +1,355 @@
+# Project cards. `url` is optional; entries without one render as a non-clickable card.
+# finding: the bold result line on the Projects page. alt: describes the figure. meta: starts with the kind of work.
+# Figures are shown whole; `cover: true` fills the frame (photos, screenshots), `bg` colours the space around a figure,
+# `contain: true` pads a logo.
+- featured: true
+  title: "Optimizing Muse Spark Inference on H200"
+  finding: "One decoder layer cut from 172.1 to 83.3 µs on one H200."
+  alt: "Range plot of speedups on one H200 for five workloads, from 1.25 to 1.97 times the challenge's SGLang baseline."
+  bg: "#0d302b"
+  pillar: systems
+  stat: "1.94–1.97×"
+  stat_note: "over FlashAttention-3 and Marlin on single-kernel workloads, one H200"
+  url: /projects/muse-spark-h200/
+  note: true
+  code: https://github.com/Srivatsan6923/muse-spark-kernels
+  image: /projects/muse-spark-h200/figures/card.png
+  fit: contain
+  meta: "Engineering challenge · Open Kernel Challenge 2026 · solo entry · 1× and 8× NVIDIA H200"
+  desc: >
+    New attention, NVFP4 expert and projection kernels for an 816B mixture-of-experts model, carried into SGLang on
+    eight GPUs. Scores of 1.94–1.97× over FlashAttention-3 and Marlin on one H200, and a decoder layer cut from 172.1
+    to 83.3 µs. On the server, the one change the challenge scored, a KV-memory setting, gave 1.022×; all four changes
+    together reached 1.283× in a single 16-user test.
+  tags: [GPU Kernels, CUDA, LLM Inference, SGLang]
+
+
+- featured: true
+  title: "Does the Fastest Attention Kernel Survive a Change of GPU?"
+  finding: "The clear prefill winner changed in 42% of matched comparisons."
+  alt: "Charts of how often each of six GPUs had a clear fastest attention kernel, for prefill and decode, and how that depends on the margin."
+  pillar: systems
+  stat: "6 GPUs"
+  stat_note: "the clear prefill winner changed in 27 of 64 comparisons across five of them"
+  url: /projects/attention-kernel-portability/
+  note: true
+  code: https://github.com/Srivatsan6923/attention-kernel-portability
+  image: /projects/attention-kernel-portability/figures/figA_separation.png
+  fit: contain
+  meta: "Independent research · 6 NVIDIA GPUs, Ampere to Blackwell"
+  desc: >
+    FlashAttention-2 and 3, FlashInfer, cuDNN, Triton and PyTorch SDPA timed for prefill and decode on six GPUs.
+    Across five of them, the clear prefill winner changed in 27 of 64 comparisons, 23 of those involving the H100, and
+    the decode winner in 29 of 289. The worst 5% of reused prefill choices run 1.6× slower or more, and many of the fastest prefill
+    calls are short enough that the CPU's launch overhead is a large part of their time.
+  tags: [GPU Kernels, LLM Inference, Benchmarking, PyTorch]
+
+- featured: true
+  title: "CONE: Selective Recovery in LLM Multi-Agent Systems"
+  finding: "With 24 workers, recovery takes 628 tokens, against 3,692 for the strongest baseline."
+  alt: "Diagram of CONE: a multi-agent system writes to a provenance log, and a faulty result triggers find, restore, re-execute and reconcile steps."
+  pillar: agents
+  stat: "708 / 708"
+  stat_note: "injected failures repaired on one procurement workflow, given the faulty step"
+  anchor: cone
+  code: https://github.com/Srivatsan6923/cone-fault-recovery
+  image: /images/research/cone.png
+  fit: contain
+  meta: "Course project · CSE 291A, UC San Diego · solo · Fall 2026"
+  desc: >
+    Records every model and tool call in a tamper-evident log, and given the faulty step, re-runs only the
+    steps it affected and refunds payments that already went out. On a procurement workflow it repaired all 708
+    injected failures. The strongest baseline did too, but CONE re-ran fewer steps: 1.76 against 2.30.
+  tags: [LLM Agents, Multi-Agent Systems, Reliability]
+
+- featured: true
+  title: "SurgLedger-C2F: Long-Horizon Surgical Video QA"
+  finding: "8th place in the PROCEDURE track."
+  alt: "Diagram of the SurgLedger pipeline: question and clip feed a format router and keyframe-aligned sampling of surgical video."
+  pillar: multimodal
+  stat: "8th place"
+  stat_note: "PROCEDURE track, MICCAI 2026 ORena FOCUS Challenge"
+  anchor: surgledger
+  code: https://github.com/Srivatsan6923/SurgLedger-C2F
+  image: /images/research/surgledger.png
+  fit: contain
+  meta: "Research competition · MICCAI 2026 ORena FOCUS Challenge"
+  desc: >
+    Answers questions about long surgical videos with Qwen3-VL-8B and LoRA. A training-free second pass over the
+    video doubled temporal-localization accuracy, and keyframe-aligned sampling cut video decoding time by 31%.
+  tags: [VLMs, Surgical Video, vLLM]
+
+- featured: true
+  title: "Teaching a Diffusion VLM When to Stop"
+  finding: "Captions that stop after one sentence fell from 97.7% to 18.3%."
+  alt: "Three charts of hallucination flags against object coverage for LaViDa, LLaDA-V and an autoregressive control."
+  pillar: post
+  stat: "97.7% → 18.3%"
+  stat_note: "captions that stop after one sentence, before and after the new decoding rule"
+  anchor: diffusion-stop
+  image: /images/research/diffusion-stop.png
+  fit: contain
+  meta: "Ongoing research · UC San Diego · Fall 2026 – present"
+  desc: >
+    A fine-tuned masked-diffusion captioning model stopped after one sentence on 97.7% of images. We traced the
+    cause and fixed it with a new decoding rule (18.3%), and showed that most of the reported drop in
+    hallucinations came from shorter captions rather than better ones.
+  tags: [Diffusion Models, VLMs, Hallucination]
+
+- featured: true
+  title: "Small Vision-Language Model for Biomedical Images"
+  finding: "Scored 0.497 after trimming the model from 2.21B to 1.77B parameters."
+  alt: "Bar chart comparing the share of imaging types in the challenge's private set, the public dev set and our training data."
+  pillar: multimodal
+  stat: "0.497"
+  stat_note: "challenge score, with the model trimmed from 2.21B to 1.77B parameters"
+  anchor: mmbu
+  image: /images/research/mmbu.png
+  fit: contain
+  meta: "Ongoing research · Stanford MARVL MMBU Challenge · Oct 2026 – present"
+  desc: >
+    Qwen3.5-2B fine-tuned with LoRA to answer questions about MRI, CT, X-ray and microscopy images from about 40
+    sources. Trimmed the model from 2.21B to 1.77B parameters without losing accuracy and merged the best runs
+    into one model, scoring 0.497 on the challenge metric.
+  tags: [VLMs, Medical Imaging, LoRA]
+
+- featured: true
+  title: "Safety Testing of a Medical LLM (MedGemma-27B)"
+  finding: "It wrongly stopped a regular medication in 29% of notes, against 1% when told to continue it."
+  alt: "Dot plot of the share of correct diagnoses flipped by one added sentence, by who the sentence is attributed to, for three models."
+  pillar: agents
+  stat: "29% vs 1%"
+  stat_note: "discharge notes where it wrongly stopped a regular medication, vs. when told to continue it"
+  anchor: medgemma
+  code: https://github.com/Srivatsan6923/medgemma-failures
+  image: /images/research/medgemma.png
+  fit: contain
+  meta: "Independent research · Oct 2026"
+  desc: >
+    MedGemma-27B wrongly stopped a patient's regular medication at discharge in 29% of 300 synthetic notes, versus
+    1% when told to continue it. One misleading sentence flipped 7.7% of its correct diagnoses, about 3× more
+    than a neutral sentence.
+  tags: [LLM Safety, Medical LLMs, Evaluation]
+
+- featured: true
+  title: "DRISHTI: On-Device Assistive Navigation for the Visually Impaired"
+  finding: "Best Healthcare Hack and MLH Best Use of ElevenLabs."
+  alt: "Three screens of the DRISHTI Android app: spoken scene questions, fall detection monitoring and a fall alarm."
+  cover: true
+  pillar: multimodal
+  stat: "Winner"
+  stat_note: "Best Healthcare Hack, HARD Hack 2026"
+  url: /projects/drishti/
+  glance:
+    problem: Assistive tools for blind and low-vision users are split across devices, and scene understanding usually needs the cloud, a connection, and camera images leaving the device.
+    context: Team of four, HARD Hack 2026.
+    method: A Raspberry Pi belt (camera, ultrasonic sensor, button, buzzer) sends frames to an Android app that runs Gemma-3n E2B for spoken scene questions, ArcFace face recognition and rule-based fall detection, all on the phone and all by voice.
+    results:
+    - Winner, Best Healthcare Hack, HARD Hack 2026
+    - Winner, MLH Best Use of ElevenLabs
+    implementation: Kotlin / Jetpack Compose app with NanoHTTPD, Gemma-3n via Google AI Edge, ArcFace on TensorFlow Lite; Python and OpenCV on the Pi.
+    artifacts:
+    - label: Code
+      url: https://github.com/Srivatsan6923/DRISHTI
+    limitations: Faces are pre-registered, recognition runs on single frames, and fall detection is rule-based and not yet evaluated; next are a learned fall model, smartwatch sensing, and on-device detection and OCR.
+  code: https://github.com/Srivatsan6923/DRISHTI
+  image: /images/DRISHTI/drishti_front.jpg
+  meta: "Hackathon · HARD Hack 2026 · team of four"
+  desc: >
+    A wearable assistive system pairing a Raspberry Pi belt with an Android app that runs Gemma-3n vision-language
+    inference, ArcFace face recognition, and sensor-fusion fall detection on-device, behind a fully voice-driven interface.
+  tags: [On-Device AI, Assistive Tech, Android, IoT]
+
+# Course projects (ECE 276A). The course forbids posting solutions online: never add code or report links here.
+- featured: true
+  title: "Visual-Inertial SLAM with an Extended Kalman Filter"
+  finding: "Trajectory and landmark map estimated on three sequences."
+  alt: "Map of the estimated path with landmark positions before and after the filter update."
+  pillar: robotics
+  stat: "3 sequences"
+  stat_note: "trajectory and landmark map estimated from an IMU and a stereo camera"
+  anchor: vi-slam
+  image: /images/research/vi-slam.png
+  fit: contain
+  meta: "Course project · ECE 276A, UC San Diego · individual · Winter 2026"
+  desc: >
+    Predicts the pose on SE(3) from IMU velocities, then corrects it with stereo landmarks, skipping frames that
+    fail a Mahalanobis test. On two sequences the path and landmarks agree well. The third stayed noisy, where stereo
+    features were sparse or inconsistent.
+  tags: [SLAM, State Estimation, Stereo Vision]
+
+- featured: true
+  title: "Orientation Tracking from an IMU, with Panorama Stitching"
+  finding: "Orientation checked against motion capture on nine sequences."
+  alt: "Pitch over time from the IMU and from motion capture, before and after optimization."
+  pillar: robotics
+  stat: "9 sequences"
+  stat_note: "of estimated orientation checked against Vicon motion capture"
+  anchor: imu-orientation
+  image: /images/research/imu-tracking.png
+  fit: contain
+  meta: "Course project · ECE 276A, UC San Diego · individual · Winter 2026"
+  desc: >
+    Fuses gyroscope and accelerometer data by projected gradient descent on unit quaternions, then uses the result
+    to stitch camera frames into a panorama. In the sequence shown, pitch follows motion capture closely after
+    optimization, while yaw keeps an offset, because gravity does not constrain it.
+  tags: [State Estimation, Sensor Fusion, Optimization]
+
+- title: "CXRGenie: Multimodal Chest X-ray Diagnostic Assistant"
+  finding: "70.1% on CheXbench, against 55.2% for GPT-4o-mini alone."
+  alt: "CXRGenie interface with a chest X-ray, its lung segmentation overlay and the agent's written answer."
+  cover: true
+  pillar: multimodal
+  url: /projects/cxrgenie/
+  glance:
+    problem: Chest X-ray models usually work in isolation, which limits multimodal reasoning and explainability.
+    role: B.Tech thesis, MiRL Lab, IIT Madras.
+    method: GPT-4o-mini runs a ReAct loop over specialist tools (MedSAM segmentation, DenseNet-121 classification, Maira-2 grounding, CheXagent VQA, SwinV2 report generation) and grounds answers with retrieval over a Qdrant vector database, with guardrails and human review.
+    results:
+    - 70.1% CheXbench accuracy for the full agent, against 55.2% for GPT-4o-mini alone (ablation)
+    - 64.1% without the vector database, 67.7% without memory, 61.1% without external tools
+    - 104 s average per answer on ChestAgentBench and 108 s on CheXbench (RTX A6000)
+    implementation: LangChain and LangGraph workflow with persistent session state, PubMedBERT embeddings, Gradio interfaces.
+    artifacts:
+    - label: Project report
+      url: https://drive.google.com/file/d/1aaWVmgHe0nmKkfrDaH6_7NKyxt3tsBcS/view?usp=sharing
+    limitations: Chest radiographs only; future work covers CT, MRI and ultrasound, patient history, RLHF and graph-based retrieval.
+  image: /images/CXRGenie/CXRGenie-front.png
+  meta: "B.Tech thesis · MiRL, IIT Madras"
+  desc: >
+    A modular agentic AI for chest X-ray interpretation built on GPT-4o-mini, integrating segmentation,
+    classification, grounding, VQA, and report generation with a RAG-backed vector DB for
+    retrieval-augmented, human-in-the-loop reasoning.
+  tags: [Agentic AI, LLMs, RAG, Medical Imaging]
+
+- title: "2D-to-3D Coronary Artery Reconstruction & Stenosis Detection"
+  finding: "0.42 mm mean reconstruction error from two X-ray views."
+  alt: "Two angiogram views with the traced vessel, lumen profiles, and the reconstructed 3D artery."
+  bg: "#0b0d10"
+  pillar: multimodal
+  url: /projects/2d-3d-recon/
+  glance:
+    problem: Two-view X-ray coronary angiography limits how well complex vessel shapes can be seen, and current 3D quantitative methods rely on slow, manual lumen-border detection.
+    why: 3D geometry is the input to flow simulations such as virtual fractional flow reserve (vFFR).
+    role: I did all of the work on this project, at MiRL Lab, IIT Madras, with Meril Life Sciences, Jun 2024 – May 2025.
+    method: 'Two-view reconstruction with epipolar constraints: centerline extraction, cross-view point matching, motion correction and artifact handling. The geometry feeds lumen profiling, pseudo-transient vFFR, caFFR and caIMR.'
+    artifacts:
+    - label: Project report
+      url: https://drive.google.com/file/d/1D5WoSKFwGyUa65Blt3mYDzh_MkCXaQa3/view?usp=sharing
+  image: /images/2D-3D_Recon/3D_recon_main.jpg
+  fit: contain
+  meta: "Lab research · MiRL, IIT Madras &amp; Meril Life Sciences · Jun 2024 – May 2025"
+  desc: >
+    Algorithms for reconstructing 3D coronary geometry from X-ray angiograms, improving stenosis-detection
+    accuracy and cutting computation time via pseudo-transient vFFR.
+  tags: [3D Vision, Medical Imaging, Reconstruction]
+
+- title: "CVS Classification & Hepatocystic Anatomy Segmentation"
+  finding: "Classifier cut from 344 to 22 MB, at 98.2% of its teacher's accuracy."
+  alt: "Laparoscopic frames beside the same frames with anatomy and tools segmented in colour."
+  cover: true
+  pillar: multimodal
+  url: /projects/cvs_classification/
+  glance:
+    problem: Assessing the Critical View of Safety (CVS) automatically in laparoscopic cholecystectomy video, despite occlusion, camera motion, lighting changes and domain shift.
+    why: CVS is the standard safety check for avoiding bile-duct injury.
+    role: I did all of the work on this project, at MiRL Lab, IIT Madras, Jun – Aug 2025.
+    method: CVS classification with a DINOv2 backbone pretrained on surgical frames and adapted with LoRA, then quantized and distilled for CPU-only inference; anatomy and tool segmentation by adapting SAMv2 with LoRA.
+    implementation: DINOv2 + LoRA classifier with quantization and distillation; SAMv2 + LoRA segmentation scored with COCO mAP@0.5.
+  image: /images/CVS-Classification/CVS_segmentation.jpg
+  meta: "Lab research · MiRL, IIT Madras · Jun – Aug 2025"
+  desc: >
+    Optimized deep models for laparoscopic cholecystectomy: video-based Critical View of Safety
+    classification and anatomy segmentation to assist surgical workflows.
+  tags: [Surgical AI, Segmentation, Video]
+
+- title: "3D Super-Resolution: GANs vs. Diffusion vs. CuNeRF"
+  finding: "DisC-Diff led with 32.14 dB PSNR, using multi-contrast inputs."
+  alt: "Brain MRI slices at high resolution, low resolution and after super-resolution."
+  pillar: multimodal
+  url: /projects/zsuperres/
+  glance:
+    problem: Recovering through-plane (z-axis) resolution in 3D MRI volumes.
+    role: I did all of the work on this comparative study, at MiRL Lab, IIT Madras.
+    method: Soup-GAN, DisC-Diff (conditional diffusion) and CuNeRF (cube-based neural field) compared on IXI T1-weighted brain MRI with PSNR and SSIM.
+    results:
+    - 'DisC-Diff: 32.14 dB PSNR, 0.961 SSIM (uses multi-contrast inputs)'
+    - 'CuNeRF: 27.76 dB peak PSNR, 0.818 SSIM; about 8 h training per volume, 20–25 s to render it'
+    - 'Soup-GAN: 16.51 dB PSNR, 0.679 SSIM'
+    limitations: DisC-Diff showed some hallucination and high compute cost; CuNeRF needs refinement to reach clinical fidelity.
+  image: /images/Superres/Superres_front.jpg
+  meta: "Lab research · MiRL, IIT Madras"
+  desc: >
+    Comparative study of z-axis 3D MRI super-resolution across GAN, diffusion, and implicit-field methods,
+    analyzing the quality–latency trade-offs for clinical deployment.
+  tags: [Generative Models, Diffusion, MRI]
+
+- title: "FusionDecompNet: Multimodal Alzheimer's Diagnosis"
+  finding: "94.7% three-class accuracy on ADNI."
+  alt: "Diagram of FusionDecompNet: MRI and PET encoders, triple-attention fusion, a decomposition block and a classification block."
+  pillar: multimodal
+  url: /projects/multimodal_alzheimer/
+  glance:
+    problem: Combining MRI (structure) and PET (function) for early Alzheimer's diagnosis.
+    role: Dr. Ram Thaila scholarship project, MICAIH Lab, NIT Tiruchirappalli.
+    method: Multi-scale encoders for T1 MRI and FDG-PET fused by a triple-attention module, with a decomposer that reconstructs both inputs as an auxiliary task, trained jointly with an NC / MCI / AD classifier.
+    results:
+    - 94.7% three-class accuracy (NC / MCI / AD) on ADNI
+    - Reconstruction SSIM 0.84–0.87 and PSNR 30–31 dB for MRI and PET
+    implementation: PyTorch with MONAI and SimpleITK on an RTX A6000; PET registered to MRI at 1 mm, 128³ voxels.
+  image: /images/Alzheimers/FusionDecompNet.png
+  fit: contain
+  meta: "Lab research · MICAIH Lab, NIT Trichy · Ram-Thaila Scholarship"
+  desc: >
+    A multimodal multitask framework for Alzheimer's classification (NC/MCI/AD) via joint MRI–PET fusion
+    with auxiliary modality reconstruction.
+  tags: [Multimodal, MRI/PET, Multitask]
+
+- title: "Defect-Aware Denoising & Deblurring Network"
+  finding: "30.55 dB PSNR and 0.845 SSIM on MVTec AD."
+  alt: "Ground truth, degraded and restored images of a metal nut, a bottle and a hazelnut."
+  pillar: multimodal
+  url: /projects/defect-denoise/
+  glance:
+    problem: Removing noise and blur from inspection images without erasing the small defects the images are meant to show.
+    role: I did all of the work on this course project, EE5179 Deep Learning for Imaging (KLA project), IIT Madras.
+    method: U-Net with spatial-and-channel attention, non-local blocks and a residual path, trained on MVTec AD images degraded with synthetic noise and blur; loss = Charbonnier + 0.1·edge + 0.3·SSIM.
+    results:
+    - 30.55 dB average PSNR and 0.845 SSIM on MVTec AD with synthetic noise and blur (no baseline reported)
+    implementation: PyTorch, about 868K parameters, 250 epochs on one T4 GPU.
+    artifacts:
+    - label: Code
+      url: https://github.com/Srivatsan6923/EE5179-Deep-Learning-for-Imaging_KLA_Project
+    - label: Project report
+      url: https://drive.google.com/file/d/1X8d_Z5j78lN19-kCOrXgBtV7GUX3xsfN/view?usp=sharing
+  image: /images/KLA_Project/KLA_Project_front.jpg
+  meta: "Course project · EE5179 Deep Learning for Imaging, IIT Madras"
+  desc: >
+    An encoder–decoder with spatial-channel attention and non-local blocks for defect-preserving
+    image restoration.
+  tags: [Image Restoration, Attention]
+
+- title: "Metal Additive Manufacturing Defect Detection"
+  finding: "Led to a conference paper on industrial computed tomography."
+  alt: "Table of CT patches with the ground-truth particle mask and the segmentations of four models."
+  paper_page: "/publications/#spatter-ct"
+  pillar: multimodal
+  image: /images/SpatterDefect_paper_img.png
+  meta: "Lab research · A*STAR SimTech, Singapore · Jun – Sep 2024"
+  desc: >
+    A spatial-attention segmentation model to detect spatter-particle defects in X-ray CT, improving
+    defect detection for metal additive-manufacturing quality control.
+  tags: [Segmentation, X-ray CT, Attention]
+
+- title: "sEMG Modeling & MUAP Decomposition"
+  finding: "Motor-unit recruitment patterns extracted from single-channel sEMG."
+  alt: "Logo of the Indian Institute of Science."
+  pillar: signal
+  anchor: semg
+  image: /images/Indian_Institute_of_Science_logo.png
+  contain: true
+  meta: "Lab research · Movement Control Lab, IISc · May – Jul 2023"
+  desc: >
+    Collected and analyzed single-channel sEMG during hand-reaching tasks; applied signal processing and
+    ICA to extract motor-unit recruitment patterns during muscle contraction.
+  tags: [Signal Processing, ICA, Biosignals]
